@@ -1,0 +1,3021 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WONDER WATER 3D - Khám Phá Tính Chất Của Nước (Khoa Học Lớp 4)</title>
+    <!-- Tailwind CSS (Kèm bộ CSS dự phòng nội tuyến bên dưới để chạy 100% Offline không cần mạng) -->
+    <script src="tailwindcss.js"></script>
+    <!-- Google Fonts: Inter & Baloo 2 cho tiêu đề sinh động thân thiện học sinh -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls (Có thể thay bằng three.min.js và OrbitControls.js nội bộ khi chạy offline) -->
+    <script src="three.min.js"></script>
+    <script src="OrbitControls.js"></script>
+
+    <style>
+        :root {
+            --font-display: 'Baloo 2', cursive, sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: var(--font-body);
+            background-color: #0b192c;
+            color: #1e293b;
+        }
+        /* Bộ CSS dự phòng đảm bảo giao diện luôn hiển thị đẹp ngay cả khi mất mạng không tải được Tailwind CDN */
+        .hidden { display: none !important; }
+        .fixed { position: fixed; }
+        .absolute { position: absolute; }
+        .relative { position: relative; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .z-10 { z-index: 10; }
+        .z-20 { z-index: 20; }
+        .z-30 { z-index: 30; }
+        .z-50 { z-index: 50; }
+        .pointer-events-none { pointer-events: none; }
+        .pointer-events-auto { pointer-events: auto; }
+        .flex { display: flex; }
+        .inline-flex { display: inline-flex; }
+        .grid { display: grid; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-1 { flex: 1 1 0%; }
+        .shrink-0 { flex-shrink: 0; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .items-end { align-items: flex-end; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-end { justify-content: flex-end; }
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .gap-1\.5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-5 { padding: 1.25rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-3xl { border-radius: 1.5rem; }
+        .rounded-full { border-radius: 9999px; }
+        .text-white { color: #ffffff; }
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        .font-bold { font-weight: 700; }
+        .font-extrabold { font-weight: 800; }
+        .cursor-pointer { cursor: pointer; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-y-auto { overflow-y: auto; }
+        .max-w-3xl { max-width: 48rem; }
+        .max-w-4xl { max-width: 56rem; }
+        .max-w-5xl { max-width: 64rem; }
+        .max-w-6xl { max-width: 72rem; }
+        @media (min-width: 640px) {
+            .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .sm\:flex-row { flex-direction: row; }
+            .sm\:text-5xl { font-size: 3rem; line-height: 1; }
+        }
+        @media (min-width: 768px) {
+            .md\:flex-row { flex-direction: row; }
+            .md\:flex-col { flex-direction: column; }
+        }
+        .font-display {
+            font-family: var(--font-display);
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        /* Glassmorphism panels */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 12px 32px -4px rgba(14, 116, 144, 0.22), 0 4px 12px -2px rgba(0, 0, 0, 0.08);
+        }
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        /* Tactile 3D Buttons for Interactive Whiteboards */
+        .btn-3d {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(0);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            box-shadow: 0 5px 0 #075985, 0 10px 20px rgba(2, 132, 199, 0.35);
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        }
+        .btn-primary:active:not(:disabled) {
+            box-shadow: 0 2px 0 #075985, 0 4px 10px rgba(2, 132, 199, 0.35);
+        }
+        .btn-accent {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 5px 0 #b45309, 0 10px 20px rgba(245, 158, 11, 0.35);
+        }
+        .btn-accent:hover:not(:disabled) {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        }
+        .btn-accent:active:not(:disabled) {
+            box-shadow: 0 2px 0 #b45309, 0 4px 10px rgba(245, 158, 11, 0.35);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 5px 0 #047857, 0 10px 20px rgba(16, 185, 129, 0.35);
+        }
+        .btn-success:active:not(:disabled) {
+            box-shadow: 0 2px 0 #047857;
+        }
+        /* Animations */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.6); }
+            70% { box-shadow: 0 0 0 14px rgba(14, 165, 233, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+        }
+        .pulse-hint {
+            animation: pulseRing 2s infinite;
+        }
+        @keyframes shineSweep {
+            0% { transform: translateX(-120%) rotate(25deg); }
+            100% { transform: translateX(220%) rotate(25deg); }
+        }
+        .medal-shine::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: 0;
+            width: 45%;
+            height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.75), rgba(255,255,255,0));
+            animation: shineSweep 2.6s ease-in-out infinite;
+        }
+        /* Custom Range Slider for Smartboard */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            cursor: pointer;
+            margin-top: -10px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Vùng hiển thị 3D WebGL -->
+    <div id="canvas-container"></div>
+
+    <!-- Canvas hiệu ứng pháo giấy chúc mừng (Confetti) cho Trang Phần Thưởng -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-30 hidden"></canvas>
+
+    <!-- Nhãn chỉ dẫn 3D nổi trên không gian (3D Floating Labels) -->
+    <div id="labels-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+    <!-- Lớp giao diện người dùng (UI Overlay) -->
+    <div id="ui-layer" class="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2 sm:p-3">
+
+        <!-- THANH ĐIỀU KHIỂN TRÊN CÙNG 1 HÀNG DUY NHẤT GỌN NHẸ (~52px) -->
+        <header id="top-bar" class="pointer-events-auto h-[50px] sm:h-[54px] flex items-center justify-between gap-2 transition-all duration-300">
+            <!-- Logo nhỏ gọn & Nút về Bản đồ -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button onclick="app.goToScreen('home')" class="glass-panel hover:bg-white h-10 sm:h-11 px-2.5 sm:px-3 rounded-xl flex items-center gap-2 transition shadow-sm cursor-pointer" title="Về Trang Chủ">
+                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white shadow-inner shrink-0">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        </svg>
+                    </div>
+                    <div class="text-left">
+                        <div class="font-display font-extrabold text-sm sm:text-base leading-none text-sky-900 tracking-tight whitespace-nowrap">WONDER WATER <span class="text-amber-500">3D</span></div>
+                        <div class="text-[10px] font-semibold text-slate-500 hidden xl:block leading-tight">Khoa học Lớp 4 • CT GDPT 2018</div>
+                    </div>
+                </button>
+
+                <button id="btn-nav-map" onclick="app.goToScreen('map')" class="hidden glass-panel hover:bg-sky-50 text-sky-900 font-bold h-10 sm:h-11 px-2.5 sm:px-3 rounded-xl items-center gap-1.5 text-xs sm:text-sm cursor-pointer whitespace-nowrap">
+                    <span>🗺️</span>
+                    <span class="hidden sm:inline">Bản đồ 4 Trạm</span>
+                </button>
+            </div>
+
+            <!-- Thanh tiến trình 4 trạm gọn ở giữa (Ẩn trên màn hình nhỏ để không rớt dòng) -->
+            <div id="progress-pill" class="hidden xl:flex glass-panel h-11 px-3 rounded-xl items-center gap-1.5 shrink-0">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">Tiến trình:</span>
+                <button onclick="app.selectStation(1)" id="prog-1" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 text-slate-600 transition cursor-pointer whitespace-nowrap">1. Trong veo</button>
+                <button onclick="app.selectStation(2)" id="prog-2" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 text-slate-600 transition cursor-pointer whitespace-nowrap">2. Dòng chảy</button>
+                <button onclick="app.selectStation(3)" id="prog-3" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 text-slate-600 transition cursor-pointer whitespace-nowrap">3. Tính thấm</button>
+                <button onclick="app.selectStation(4)" id="prog-4" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 text-slate-600 transition cursor-pointer whitespace-nowrap">4. Hòa tan</button>
+                <button onclick="app.goToScreen('summary')" id="btn-top-summary" class="ml-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 cursor-pointer whitespace-nowrap">🏆 Tổng kết</button>
+            </div>
+
+            <!-- Cụm nút tiện ích góc trên bên phải -->
+            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <button id="btn-teacher-mode" onclick="app.toggleTeacherMode()" class="glass-panel h-10 sm:h-11 px-2.5 sm:px-3 rounded-xl flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer whitespace-nowrap" title="Mở khóa tự do các bước dạy học để giảng bài">
+                    <span id="teacher-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span>👩‍🏫 <span class="hidden md:inline">Chế độ GV:</span> <b id="teacher-status">TẮT</b></span>
+                </button>
+
+                <button onclick="app.toggleFullscreen()" class="glass-panel hover:bg-white h-10 sm:h-11 px-2.5 rounded-xl flex items-center gap-1 text-xs font-bold text-sky-900 transition cursor-pointer whitespace-nowrap" title="Bật / Tắt Toàn màn hình (Fullscreen)">
+                    <span>⛶</span>
+                    <span class="hidden lg:inline">Toàn màn hình</span>
+                </button>
+
+                <button onclick="app.downloadSelfHTML()" class="glass-panel hover:bg-emerald-50 h-10 sm:h-11 px-2.5 rounded-xl flex items-center gap-1 text-xs font-bold text-emerald-700 border-emerald-300 transition cursor-pointer whitespace-nowrap" title="Tải trực tiếp file HTML mới nhất về máy tính">
+                    <span>💾</span>
+                    <span class="hidden md:inline">Tải về máy</span>
+                </button>
+
+                <button id="btn-sound" onclick="soundManager.toggleMute()" class="glass-panel hover:bg-white w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-sky-800 transition cursor-pointer" title="Bật/Tắt âm thanh & nhạc nền">
+                    <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                    </svg>
+                    <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                    </svg>
+                </button>
+
+                <button onclick="app.toggleHelp(true)" class="glass-panel hover:bg-white w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-amber-600 font-extrabold transition cursor-pointer" title="Hướng dẫn sử dụng">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- VÙNG HIỂN THỊ CÁC MÀN HÌNH OVERLAY (TRANG CHỦ, BẢN ĐỒ, TỔNG KẾT, PHẦN THƯỞNG) -->
+        <main id="center-stage" class="flex-1 flex items-center justify-center pointer-events-none overflow-hidden">
+
+            <!-- MÀN HÌNH 01: TRANG CHỦ 3D - KHỞI ĐỘNG HÀNH TRÌNH (KHÔNG CHE NHÂN VẬT 3D Ở TRUNG TÂM) -->
+            <section id="screen-home" class="pointer-events-none w-full h-full max-w-6xl mx-auto flex flex-col justify-between py-1 sm:py-2.5 px-2 animate-pop">
+                <!-- Tiêu đề nổi phía trên gọn gàng để mở rộng tối đa sân khấu 3D ở giữa -->
+                <div class="pointer-events-auto text-center mx-auto bg-gradient-to-b from-slate-900/75 to-sky-950/70 backdrop-blur-md border border-sky-300/40 shadow-2xl rounded-3xl px-5 py-2.5 sm:px-8 sm:py-3.5 text-white">
+                    <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-sky-500/25 text-sky-200 font-bold text-[10px] sm:text-xs mb-1 border border-sky-400/40">
+                        <span>🔬</span>
+                        <span>KHOA HỌC LỚP 4 • CHƯƠNG TRÌNH GDPT 2018</span>
+                    </div>
+                    <h1 class="font-display font-extrabold text-3xl sm:text-5xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-amber-300 drop-shadow tracking-tight leading-none">
+                        WONDER WATER <span class="text-amber-400">3D</span>
+                    </h1>
+                    <p class="text-sky-100/90 text-xs sm:text-sm font-medium mt-1">
+                        Hành trình khám phá bí mật của nước trong phòng thí nghiệm 3D chân thực
+                    </p>
+                </div>
+
+                <!-- Bong bóng lời thoại 3D + Nút phát giọng nói giới thiệu của Nhà khoa học nhí -->
+                <div class="pointer-events-auto w-full max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 bg-slate-900/80 backdrop-blur-md border-2 border-sky-400/50 rounded-3xl p-3.5 sm:p-4 shadow-2xl text-white">
+                    <div class="flex items-start gap-3 flex-1">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 p-1 shrink-0 shadow-lg border border-white/50 flex items-center justify-center relative" id="home-avatar"></div>
+                        <div class="flex-1 text-left">
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px] uppercase">NHÀ KHOA HỌC NHÍ MINH KHÔI</span>
+                                <button id="btn-speak-intro" onclick="app.speakHomeIntro()" class="px-2.5 py-0.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-[11px] transition cursor-pointer flex items-center gap-1 shadow">
+                                    <span id="speak-icon">🔊</span> <span id="speak-label">Nghe giới thiệu</span>
+                                </button>
+                                <button onclick="app.cycleHomeDialogue()" class="px-2.5 py-0.5 rounded-lg bg-sky-500/30 hover:bg-sky-500/50 text-sky-100 border border-sky-400/40 font-bold text-[11px] transition cursor-pointer">
+                                    💬 Đổi câu thoại
+                                </button>
+                            </div>
+                            <p id="home-speech-text" class="text-sky-50 text-xs sm:text-sm md:text-base font-medium leading-relaxed">
+                                "Xin chào các bạn học sinh lớp 4! Tớ là Minh Khôi. Chào mừng các bạn đến với phòng thí nghiệm Wonder Water 3D! Hãy nhấn Bắt đầu khám phá nhé!"
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-row md:flex-col items-center gap-2 shrink-0 w-full md:w-auto">
+                        <button onclick="app.startJourney()" class="btn-3d btn-accent text-white font-display font-extrabold text-lg sm:text-xl px-6 py-3 rounded-2xl flex items-center gap-2 cursor-pointer flex-1 md:w-full justify-center pulse-hint">
+                            <span>🚀 BẮT ĐẦU KHÁM PHÁ</span>
+                        </button>
+                        <button onclick="app.toggleHelp(true)" class="btn-3d bg-white/10 hover:bg-white/20 text-sky-100 border border-sky-300/30 font-bold text-xs px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer justify-center md:w-full">
+                            <span>📖 Hướng dẫn GV & HS</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MÀN HÌNH 02: BẢN ĐỒ KHÁM PHÁ 4 TRẠM -->
+            <section id="screen-map" class="hidden pointer-events-auto max-w-5xl w-full glass-panel rounded-3xl p-5 sm:p-8 animate-pop">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-slate-200 pb-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Hành trình khám phá khoa học</span>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-800">Bản Đồ 4 Trạm Thí Nghiệm Nước</h2>
+                    </div>
+                    <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-4 py-2 rounded-2xl">
+                        <span class="text-xl">🧩</span>
+                        <span class="text-sm font-bold text-amber-900">Mảnh ghép đã mở: <b id="map-piece-count" class="text-lg text-amber-600">0/4</b></span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mb-6">
+                    <!-- Trạm 1 -->
+                    <div onclick="app.selectStation(1)" class="group bg-white hover:bg-sky-50/80 border-2 border-sky-200 hover:border-sky-500 rounded-2xl p-4 sm:p-5 transition-all cursor-pointer shadow-sm hover:shadow-md flex items-start gap-4 relative overflow-hidden">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white flex items-center justify-center text-3xl shrink-0 shadow-md group-hover:scale-105 transition">
+                            💧
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-extrabold text-sky-600 uppercase">Trạm 01</span>
+                                <span id="badge-st-1" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500">Chưa hoàn thành</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-slate-800 group-hover:text-sky-700">Hồ Nước Trong Veo</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Khám phá màu sắc, độ trong suốt và hình dạng của nước trong các vật chứa khác nhau.</p>
+                        </div>
+                    </div>
+
+                    <!-- Trạm 2 -->
+                    <div onclick="app.selectStation(2)" class="group bg-white hover:bg-sky-50/80 border-2 border-sky-200 hover:border-sky-500 rounded-2xl p-4 sm:p-5 transition-all cursor-pointer shadow-sm hover:shadow-md flex items-start gap-4 relative overflow-hidden">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-600 text-white flex items-center justify-center text-3xl shrink-0 shadow-md group-hover:scale-105 transition">
+                            🌊
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-extrabold text-indigo-600 uppercase">Trạm 02</span>
+                                <span id="badge-st-2" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500">Chưa hoàn thành</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-slate-800 group-hover:text-indigo-700">Dòng Chảy Kỳ Diệu</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Thử nghiệm độ nghiêng máng trượt để khám phá hướng chảy và sự lan tỏa của nước.</p>
+                        </div>
+                    </div>
+
+                    <!-- Trạm 3 -->
+                    <div onclick="app.selectStation(3)" class="group bg-white hover:bg-sky-50/80 border-2 border-sky-200 hover:border-sky-500 rounded-2xl p-4 sm:p-5 transition-all cursor-pointer shadow-sm hover:shadow-md flex items-start gap-4 relative overflow-hidden">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-400 to-emerald-600 text-white flex items-center justify-center text-3xl shrink-0 shadow-md group-hover:scale-105 transition">
+                            🧻
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-extrabold text-emerald-600 uppercase">Trạm 03</span>
+                                <span id="badge-st-3" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500">Chưa hoàn thành</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-slate-800 group-hover:text-emerald-700">Bí Mật Thấm Nước</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Nhỏ giọt nước lên khăn vải, giấy ăn và đĩa sứ để xem vật nào thấm nước, vật nào không.</p>
+                        </div>
+                    </div>
+
+                    <!-- Trạm 4 -->
+                    <div onclick="app.selectStation(4)" class="group bg-white hover:bg-sky-50/80 border-2 border-sky-200 hover:border-sky-500 rounded-2xl p-4 sm:p-5 transition-all cursor-pointer shadow-sm hover:shadow-md flex items-start gap-4 relative overflow-hidden">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-white flex items-center justify-center text-3xl shrink-0 shadow-md group-hover:scale-105 transition">
+                            🥄
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-extrabold text-orange-600 uppercase">Trạm 04</span>
+                                <span id="badge-st-4" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500">Chưa hoàn thành</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-slate-800 group-hover:text-orange-700">Xưởng Hòa Tan</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Khuấy đều muối, đường và cát trong cốc nước để quan sát khả năng hòa tan của nước.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">💡 Chọn một trạm bất kỳ trên bản đồ để bước vào bàn thí nghiệm 3D!</p>
+                    <button id="btn-map-to-summary" onclick="app.goToScreen('summary')" class="btn-3d btn-accent text-white font-bold px-5 py-2.5 rounded-xl text-sm sm:text-base cursor-pointer">
+                        🏆 Xem Bảng Tổng Kết & Huy Hiệu
+                    </button>
+                </div>
+            </section>
+
+            <!-- MÀN HÌNH 07: TỔNG KẾT - NHÀ KHOA HỌC NHÍ XUẤT SẮC -->
+            <section id="screen-summary" class="hidden pointer-events-auto max-w-4xl w-full glass-panel rounded-3xl p-5 sm:p-8 animate-pop max-h-[85vh] overflow-y-auto">
+                <div class="text-center mb-6">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs mb-2">TRẠM VỀ ĐÍCH • TỔNG KẾT KIẾN THỨC</span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-sky-900">Bức Tranh Bí Mật Của Nước</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Cùng ôn lại 4 tính chất kỳ diệu của nước đã khám phá qua 4 trạm thí nghiệm nhé!</p>
+                </div>
+
+                <!-- 4 Mảnh ghép bản đồ -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                    <div id="puzzle-1" class="p-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-center transition">
+                        <div class="text-2xl mb-1">💧</div>
+                        <div class="font-bold text-xs text-slate-700">Mảnh 1: Trong suốt</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Không màu, không mùi, không vị, không hình dạng nhất định</div>
+                    </div>
+                    <div id="puzzle-2" class="p-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-center transition">
+                        <div class="text-2xl mb-1">🌊</div>
+                        <div class="font-bold text-xs text-slate-700">Mảnh 2: Chảy lan</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Chảy từ cao xuống thấp và lan ra khắp mọi phía</div>
+                    </div>
+                    <div id="puzzle-3" class="p-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-center transition">
+                        <div class="text-2xl mb-1">🧻</div>
+                        <div class="font-bold text-xs text-slate-700">Mảnh 3: Thấm nước</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Thấm qua một số vật (vải, giấy) và không thấm qua sứ, nilon</div>
+                    </div>
+                    <div id="puzzle-4" class="p-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-center transition">
+                        <div class="text-2xl mb-1">🥄</div>
+                        <div class="font-bold text-xs text-slate-700">Mảnh 4: Hòa tan</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Hòa tan được một số chất (muối, đường) và không hòa tan cát</div>
+                    </div>
+                </div>
+
+                <!-- Nút sang trang Câu hỏi vận dụng thực tế -->
+                <div class="bg-gradient-to-r from-sky-100 via-cyan-50 to-amber-50 border-2 border-sky-300 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 text-left">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-sky-500 to-cyan-400 text-3xl flex items-center justify-center shadow border-2 border-white shrink-0 animate-float">
+                            🧠
+                        </div>
+                        <div>
+                            <h3 class="font-display font-extrabold text-lg sm:text-xl text-sky-950">Thử Thách Vận Dụng Thực Tế</h3>
+                            <p class="text-xs sm:text-sm text-slate-700">Vận dụng kiến thức về tính chất của nước để giải thích đồ vật quanh em trước khi nhận Huy hiệu!</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
+                        <button onclick="app.goToScreen('map')" class="btn-3d bg-white border border-slate-300 text-slate-700 font-bold px-4 py-3 rounded-xl text-xs sm:text-sm cursor-pointer">
+                            🗺️ Bản đồ
+                        </button>
+                        <button onclick="app.goToScreen('quiz')" class="btn-3d btn-accent text-white font-display font-extrabold px-6 py-3 rounded-xl text-sm sm:text-base cursor-pointer shadow-lg">
+                            🧠 SANG CÂU HỎI VẬN DỤNG ➡️
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MÀN HÌNH 07A: TRANG CÂU HỎI VẬN DỤNG THỰC TẾ (CÓ HÌNH MINH HỌA ÁO MƯA & KHĂN LAU) -->
+            <section id="screen-quiz" class="hidden pointer-events-auto max-w-4xl w-full glass-panel rounded-3xl p-5 sm:p-8 animate-pop max-h-[88vh] overflow-y-auto border-2 border-sky-300">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 border-b border-slate-200 pb-3">
+                    <div>
+                        <span class="inline-block px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-xs mb-1">VẬN DỤNG KHOA HỌC VÀO ĐỜI SỐNG</span>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-sky-950">Thử Thách Nhà Khoa Học Nhí</h2>
+                    </div>
+                    <button onclick="app.goToScreen('summary')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+                        ⬅️ Quay lại Tổng kết
+                    </button>
+                </div>
+
+                <!-- Hình ảnh minh họa trực quan Áo mưa & Khăn lau mặt -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                    <!-- Thẻ minh họa 1: Áo mưa -->
+                    <div class="bg-gradient-to-b from-sky-50 to-blue-100/70 border-2 border-sky-200 rounded-2xl p-3.5 flex items-center gap-3.5 shadow-sm">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white p-2 border border-sky-200 shrink-0 flex items-center justify-center shadow-inner">
+                            <!-- Minh họa Áo mưa & Giọt mưa trượt -->
+                            <svg viewBox="0 0 120 120" class="w-full h-full">
+                                <!-- Giọt mưa rơi và bật nảy -->
+                                <path d="M26 16 C26 16 20 25 20 29 A6 6 0 0 0 32 29 C32 25 26 16 26 16 Z" fill="#38bdf8"/>
+                                <path d="M94 20 C94 20 88 29 88 33 A6 6 0 0 0 100 33 C100 29 94 20 94 20 Z" fill="#38bdf8"/>
+                                <circle cx="24" cy="56" r="3" fill="#0ea5e9"/>
+                                <circle cx="96" cy="60" r="3" fill="#0ea5e9"/>
+                                <!-- Mũ áo mưa -->
+                                <path d="M44 34 C44 20 76 20 76 34 Z" fill="#f59e0b" stroke="#d97706" stroke-width="2.5"/>
+                                <!-- Thân áo mưa màu vàng nổi bật -->
+                                <path d="M42 35 L20 58 L30 68 L40 56 L36 104 L84 104 L80 56 L90 68 L100 58 L78 35 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+                                <!-- Nẹp cài nút giữa áo -->
+                                <line x1="60" y1="36" x2="60" y2="103" stroke="#b45309" stroke-width="2.5"/>
+                                <circle cx="60" cy="50" r="2.5" fill="#fff"/>
+                                <circle cx="60" cy="66" r="2.5" fill="#fff"/>
+                                <circle cx="60" cy="82" r="2.5" fill="#fff"/>
+                                <!-- Hiệu ứng lá chắn chống thấm -->
+                                <path d="M35 46 Q60 38 85 46" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.8"/>
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white font-extrabold text-[10px] uppercase">Vật dụng 1</span>
+                            <h3 class="font-display font-extrabold text-lg sm:text-xl text-sky-950 mt-0.5">Áo mưa (Nilon / Vải dù)</h3>
+                            <p class="text-xs text-slate-600 mt-1">Dùng để mặc khi đi dưới trời mưa lớn để giữ cơ thể luôn khô ráo.</p>
+                        </div>
+                    </div>
+
+                    <!-- Thẻ minh họa 2: Khăn lau mặt -->
+                    <div class="bg-gradient-to-b from-emerald-50 to-teal-100/70 border-2 border-emerald-200 rounded-2xl p-3.5 flex items-center gap-3.5 shadow-sm">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white p-2 border border-emerald-200 shrink-0 flex items-center justify-center shadow-inner">
+                            <!-- Minh họa Khăn vải bông mềm mại -->
+                            <svg viewBox="0 0 120 120" class="w-full h-full">
+                                <!-- Thanh treo khăn -->
+                                <rect x="14" y="22" width="92" height="7" rx="3.5" fill="#64748b"/>
+                                <circle cx="16" cy="25.5" r="5" fill="#334155"/>
+                                <circle cx="104" cy="25.5" r="5" fill="#334155"/>
+                                <!-- Mặt sau khăn -->
+                                <rect x="30" y="29" width="60" height="68" rx="6" fill="#0d9488"/>
+                                <!-- Mặt trước khăn bông mềm -->
+                                <rect x="26" y="26" width="60" height="64" rx="6" fill="#5eead4" stroke="#0f766e" stroke-width="2.5"/>
+                                <!-- Đường dệt trang trí trên khăn -->
+                                <line x1="27" y1="74" x2="85" y2="74" stroke="#ffffff" stroke-width="3"/>
+                                <line x1="27" y1="80" x2="85" y2="80" stroke="#0f766e" stroke-width="2"/>
+                                <!-- Tua rua khăn -->
+                                <path d="M30 90 L30 97 M38 90 L38 97 M46 90 L46 97 M54 90 L54 97 M62 90 L62 97 M70 90 L70 97 M78 90 L78 97" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/>
+                                <!-- Giọt nước thấm vào sợi vải -->
+                                <circle cx="48" cy="50" r="8" fill="#0284c7" opacity="0.25"/>
+                                <path d="M48 42 C48 42 43 49 43 52 A5 5 0 0 0 53 52 C53 49 48 42 48 42 Z" fill="#0284c7"/>
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-extrabold text-[10px] uppercase">Vật dụng 2</span>
+                            <h3 class="font-display font-extrabold text-lg sm:text-xl text-emerald-950 mt-0.5">Khăn lau mặt (Vải bông)</h3>
+                            <p class="text-xs text-slate-600 mt-1">Dùng để lau sạch nước trên mặt và tay sau khi rửa mặt.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Khung Câu hỏi vận dụng -->
+                <div id="final-quiz-box" class="bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-4 sm:p-5">
+                    <div class="font-bold text-sky-950 text-base sm:text-lg mb-3 flex items-start gap-2">
+                        <span class="text-xl">❓</span>
+                        <span>Câu hỏi: Vì sao người ta thường làm áo mưa bằng nilon hoặc vải dù, còn khăn lau mặt lại làm bằng vải bông mềm?</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="app.answerFinalQuiz(0)" class="final-opt text-left p-3.5 rounded-xl bg-white hover:bg-emerald-50 border-2 border-sky-200 hover:border-emerald-500 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer shadow-xs">
+                            <span class="inline-block w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-extrabold text-center leading-6 mr-1.5">A</span>
+                            Vì nilon không thấm nước giúp che mưa, còn vải bông thấm nước tốt giúp lau khô mặt.
+                        </button>
+                        <button onclick="app.answerFinalQuiz(1)" class="final-opt text-left p-3.5 rounded-xl bg-white hover:bg-rose-50 border-2 border-sky-200 hover:border-rose-400 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer shadow-xs">
+                            <span class="inline-block w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-extrabold text-center leading-6 mr-1.5">B</span>
+                            Vì nilon hòa tan được nước mưa, còn vải bông làm nước chảy từ thấp lên cao.
+                        </button>
+                    </div>
+
+                    <!-- Phản hồi & Nút mở Trang Phần Thưởng -->
+                    <div id="final-quiz-feedback" class="hidden mt-4 p-4 rounded-2xl text-xs sm:text-sm font-semibold"></div>
+                </div>
+            </section>
+
+            <!-- MÀN HÌNH 07B: TRANG PHẦN THƯỞNG & VINH DANH NHÀ KHOA HỌC NHÍ (HIỆU ỨNG KÈN TRỐNG & PHÁO GIẤY) -->
+            <section id="screen-reward" class="hidden pointer-events-auto max-w-3xl w-full glass-panel rounded-3xl p-6 sm:p-8 text-center animate-pop relative overflow-hidden border-4 border-amber-300">
+                <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-amber-300/35 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-xs uppercase tracking-wider shadow mb-3">
+                    <span>✨</span> <span>LỄ TRAO GIẢI KHOA HỌC LỚP 4</span> <span>✨</span>
+                </div>
+
+                <!-- Huy hiệu 3D lấp lánh ánh sáng -->
+                <div class="relative inline-flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-200 shadow-2xl border-4 border-white mb-4 animate-float overflow-hidden medal-shine">
+                    <span class="text-6xl sm:text-7xl drop-shadow">🏅</span>
+                </div>
+
+                <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-amber-700 via-orange-600 to-amber-700 mb-2">
+                    CHÚC MỪNG NHÀ KHOA HỌC NHÍ!
+                </h2>
+
+                <!-- Ô nhập tên học sinh / nhóm để giáo viên vinh danh trực tiếp trên bảng tương tác -->
+                <div class="max-w-md mx-auto my-3">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Vinh danh học sinh / nhóm xuất sắc:</label>
+                    <input id="student-honor-input" type="text" placeholder="Nhập tên em hoặc tên nhóm..." value="Tập thể Lớp 4 • Nhóm Khám Phá" class="w-full text-center font-display font-extrabold text-xl sm:text-2xl text-sky-900 bg-amber-50/90 border-2 border-amber-300 focus:border-sky-500 focus:outline-none rounded-2xl px-4 py-2 shadow-inner">
+                </div>
+
+                <p class="text-slate-700 text-sm sm:text-base max-w-xl mx-auto mb-5 font-medium">
+                    Đã hoàn thành xuất sắc hành trình <b>WONDER WATER 3D</b> và làm chủ 4 tính chất kỳ diệu của nước!
+                </p>
+
+                <!-- 4 Sao thành tích -->
+                <div class="grid grid-cols-4 gap-2 max-w-lg mx-auto mb-5">
+                    <div class="bg-white/90 border border-amber-200 rounded-xl p-2 shadow-sm">
+                        <div class="text-xl">⭐</div>
+                        <div class="text-[11px] font-extrabold text-slate-700">Trong veo</div>
+                    </div>
+                    <div class="bg-white/90 border border-amber-200 rounded-xl p-2 shadow-sm">
+                        <div class="text-xl">⭐</div>
+                        <div class="text-[11px] font-extrabold text-slate-700">Dòng chảy</div>
+                    </div>
+                    <div class="bg-white/90 border border-amber-200 rounded-xl p-2 shadow-sm">
+                        <div class="text-xl">⭐</div>
+                        <div class="text-[11px] font-extrabold text-slate-700">Tính thấm</div>
+                    </div>
+                    <div class="bg-white/90 border border-amber-200 rounded-xl p-2 shadow-sm">
+                        <div class="text-xl">⭐</div>
+                        <div class="text-[11px] font-extrabold text-slate-700">Hòa tan</div>
+                    </div>
+                </div>
+
+                <!-- Thông điệp bảo vệ nguồn nước -->
+                <div class="bg-sky-50/95 border border-sky-200 rounded-2xl p-3.5 max-w-xl mx-auto text-left flex items-center gap-3 mb-6">
+                    <span class="text-3xl shrink-0">🌍</span>
+                    <div class="text-xs sm:text-sm text-slate-700">
+                        <b class="text-sky-900">Lời hứa Nhà khoa học nhí:</b> Em cam kết sử dụng nước tiết kiệm, khóa vòi sau khi dùng và bảo vệ nguồn nước sạch quanh em!
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="app.triggerCelebration()" class="btn-3d btn-accent text-white font-bold px-5 py-3 rounded-xl text-sm cursor-pointer">
+                        🎊 Bắn pháo hoa chúc mừng
+                    </button>
+                    <button onclick="app.goToScreen('map')" class="btn-3d btn-primary text-white font-bold px-5 py-3 rounded-xl text-sm cursor-pointer">
+                        🗺️ Về Bản đồ 4 Trạm
+                    </button>
+                    <button onclick="app.resetAllProgress()" class="btn-3d bg-white border border-slate-300 text-slate-700 font-bold px-4 py-3 rounded-xl text-sm cursor-pointer">
+                        🔄 Chơi lại từ đầu
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- GIAO DIỆN PHÒNG THÍ NGHIỆM 3D (MÀN HÌNH 03 - 06) - BOTTOM DOCK GỌN GÀNG KHÔNG CHE VÙNG GIỮA -->
+        <div id="lab-hud" class="hidden flex-1 flex flex-col justify-end pointer-events-none">
+
+            <!-- Khu vực tương tác sát đáy màn hình: Nhân vật nhỏ gọn bên trái + Bảng điều khiển tích hợp 5 bước bên phải -->
+            <div class="flex flex-col md:flex-row items-end justify-between gap-2.5 w-full max-w-[1440px] mx-auto">
+
+                <!-- Cột trái: Thẻ Nhân vật Nhà khoa học nhí nhỏ nhắn (~280px) có nút thu nhỏ thành tròn -->
+                <div id="character-card-wrapper" class="pointer-events-auto shrink-0 self-start md:self-end transition-all duration-300">
+                    <!-- Trạng thái mở rộng nhỏ gọn -->
+                    <div id="character-card-expanded" class="w-[260px] sm:w-[290px] bg-white/85 backdrop-blur-md rounded-2xl p-2.5 shadow-lg border border-sky-200/90 flex items-start gap-2.5 relative">
+                        <button onclick="app.toggleCharacterCard(true)" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-700 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer" title="Thu nhỏ nhân vật">−</button>
+                        <div id="lab-avatar" class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-xl bg-gradient-to-b from-sky-100 to-blue-200 p-0.5 border border-sky-300 flex items-center justify-center"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1 mb-0.5">
+                                <span id="station-tag" class="px-1.5 py-0.5 rounded bg-sky-600 text-white font-extrabold text-[10px] uppercase">TRẠM 1</span>
+                                <span id="emotion-badge" class="text-[11px] font-bold text-amber-600 truncate">😊 Vui vẻ</span>
+                            </div>
+                            <p id="character-speech" class="text-slate-800 text-xs leading-snug font-medium line-clamp-3">
+                                Chào các bạn! Hãy quan sát các dụng cụ trên bàn thí nghiệm nhé!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Trạng thái thu nhỏ thành biểu tượng tròn -->
+                    <button id="character-card-collapsed" onclick="app.toggleCharacterCard(false)" class="hidden w-14 h-14 rounded-full bg-white/95 backdrop-blur-md border-2 border-sky-400 shadow-lg p-1 flex items-center justify-center relative cursor-pointer hover:scale-105 transition" title="Mở lời thoại Nhà khoa học nhí">
+                        <div id="lab-avatar-mini" class="w-full h-full"></div>
+                        <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">💬</span>
+                    </button>
+                </div>
+
+                <!-- Cột phải / Trung tâm đáy: Bảng nhiệm vụ & điều khiển tích hợp thanh 5 bước (Có nút Thu gọn/Mở rộng) -->
+                <div id="task-dock" class="pointer-events-auto flex-1 w-full md:max-w-3xl lg:max-w-4xl bg-white/88 backdrop-blur-md rounded-2xl shadow-xl border border-white/90 overflow-hidden transition-all duration-300">
+                    <!-- Thanh tiêu đề & 3 bước quy trình tích hợp gọn trong 1 dải -->
+                    <div class="bg-sky-50/90 px-3 py-1.5 border-b border-sky-100 flex flex-wrap items-center justify-between gap-1.5">
+                        <!-- 3 bước See - Do - Discover -->
+                        <div class="flex items-center gap-1 overflow-x-auto max-w-full py-0.5">
+                            <button onclick="app.setStep(0)" id="step-tab-0" class="step-tab px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
+                                <span>👀</span> <span>1. SEE</span>
+                            </button>
+                            <button onclick="app.setStep(1)" id="step-tab-1" class="step-tab px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
+                                <span>🧪</span> <span>2. DO</span>
+                            </button>
+                            <button onclick="app.setStep(2)" id="step-tab-2" class="step-tab px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
+                                <span>💡</span> <span>3. DISCOVER</span>
+                            </button>
+                        </div>
+
+                        <!-- Nút Làm lại & Thu gọn/Mở rộng bảng để nhìn toàn cảnh 3D -->
+                        <div class="flex items-center gap-1.5 ml-auto">
+                            <button onclick="app.resetCurrentExperiment()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[11px] sm:text-xs flex items-center gap-1 transition cursor-pointer" title="Làm lại thí nghiệm này">
+                                <span>🔄</span> <span class="hidden sm:inline">Làm lại</span>
+                            </button>
+                            <button id="btn-toggle-dock" onclick="app.toggleTaskDock()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1 transition cursor-pointer shadow-sm" title="Thu gọn bảng để quan sát thí nghiệm 3D rõ hơn">
+                                <span id="dock-toggle-icon">🔽</span>
+                                <span id="dock-toggle-text">Thu gọn</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Phần nội dung chi tiết (Có thể thu gọn hoàn toàn khi học sinh thao tác 3D) -->
+                    <div id="task-dock-content" class="p-3 sm:px-4 sm:py-3 transition-all duration-200">
+                        <div class="flex items-baseline justify-between gap-2 mb-2">
+                            <h3 id="panel-title" class="font-display font-extrabold text-base sm:text-lg text-sky-900 leading-tight">Nhiệm vụ thí nghiệm</h3>
+                            <span id="panel-subtitle" class="text-[11px] text-slate-500 font-medium hidden sm:inline">Thực hiện theo từng bước để khám phá</span>
+                        </div>
+
+                        <div id="panel-body" class="flex flex-col justify-between">
+                            <!-- Được render tự động bởi JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL HƯỚNG DẪN SỬ DỤNG & GỢI Ý 5W1H CHO GIÁO VIÊN -->
+    <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-2 border-sky-200 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-4">
+                <h3 class="font-display font-extrabold text-2xl text-sky-900 flex items-center gap-2">
+                    <span>📘</span> <span>Hướng Dẫn Sử Dụng & Tổ Chức Dạy Học</span>
+                </h3>
+                <button onclick="app.toggleHelp(false)" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold text-xl cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-700">
+                <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200">
+                    <h4 class="font-bold text-sky-900 mb-1">1. Thao tác trên không gian 3D (Chuột & Bảng tương tác)</h4>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><b>Xoay góc nhìn:</b> Giữ chuột trái (hoặc chạm 1 ngón tay) và kéo trên vùng trống phòng thí nghiệm.</li>
+                        <li><b>Phóng to / Thu nhỏ:</b> Lăn con lăn chuột (hoặc chụm/mở 2 ngón tay trên màn hình cảm ứng).</li>
+                        <li><b>Tương tác thí nghiệm:</b> Nhấn trực tiếp vào dụng cụ 3D (vòi nước, ống nhỏ giọt, đũa khuấy) hoặc sử dụng các nút thao tác lớn ở bảng điều khiển bên dưới.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                    <h4 class="font-bold text-amber-900 mb-1">2. Quy trình dạy học 3 bước (See – Do – Discover & 5W1H)</h4>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><b>Bước 1 (SEE - Quan sát):</b> Học sinh quan sát dụng cụ 3D. Giáo viên đặt câu hỏi <i>What (Cái gì?)</i> và dẫn dắt học sinh dự đoán trước khi làm.</li>
+                        <li><b>Bước 2 (DO - Thực hành):</b> Mời học sinh lên bảng tương tác trực tiếp rót nước, chỉnh máng, nhỏ giọt, khuấy chất tan.</li>
+                        <li><b>Bước 3 (DISCOVER - Khám phá):</b> Quan sát hiện tượng vật lý 3D, trả lời câu hỏi giải thích <i>Why/How (Tại sao/Như thế nào?)</i> và nhận mảnh ghép bản đồ.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                    <h4 class="font-bold text-emerald-900 mb-1">3. Chế độ Giáo viên (👩‍🏫)</h4>
+                    <p>Bật <b>Chế độ GV</b> ở thanh công cụ phía trên để tự do chuyển qua lại giữa các bước 1–3 bất cứ lúc nào nhằm dừng lại giảng bài, thảo luận nhóm hoặc kiểm tra nhanh.</p>
+                </div>
+            </div>
+
+            <div class="mt-6 text-right">
+                <button onclick="app.toggleHelp(false)" class="btn-3d btn-primary text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer">Đã hiểu, bắt đầu ngay!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÃ NGUỒN JAVASCRIPT: ÂM THANH, NHÂN VẬT, ĐỒ HỌA 3D & LOGIC THÍ NGHIỆM -->
+    <script>
+        /**
+         * ============================================================================
+         * 1. HỆ THỐNG ÂM THANH TỔNG HỢP WEB AUDIO API (KHÔNG CẦN FILE NGOÀI)
+         * ============================================================================
+         */
+        class SoundManager {
+            constructor() {
+                this.ctx = null;
+                this.isMuted = false;
+                this.bgInterval = null;
+                this.isBgPlaying = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.isMuted = !this.isMuted;
+                document.getElementById('icon-sound-on').classList.toggle('hidden', this.isMuted);
+                document.getElementById('icon-sound-off').classList.toggle('hidden', !this.isMuted);
+                if (this.isMuted) {
+                    this.stopBgMusic();
+                    this.stopSpeech();
+                } else {
+                    this.init();
+                    this.playClick();
+                    this.startBgMusic();
+                }
+            }
+
+            /**
+             * GIỌNG NÓI TIẾNG VIỆT CỦA NHÀ KHOA HỌC NHÍ (WEB SPEECH API)
+             */
+            speakVietnamese(text, onStartCb, onEndCb) {
+                if (this.isMuted || !('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+
+                const cleanText = text.replace(/["“”🔬💧🌊🧻🥄🏆✨]/g, '');
+                const utter = new SpeechSynthesisUtterance(cleanText);
+                utter.lang = 'vi-VN';
+                utter.rate = 1.02;
+                utter.pitch = 1.22; // Giọng trẻ trung, tươi sáng như học sinh lớp 4
+
+                const voices = window.speechSynthesis.getVoices();
+                const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('vi'));
+                if (viVoice) utter.voice = viVoice;
+
+                utter.onstart = () => { if (onStartCb) onStartCb(); };
+                utter.onend = () => { if (onEndCb) onEndCb(); };
+                utter.onerror = () => { if (onEndCb) onEndCb(); };
+
+                window.speechSynthesis.speak(utter);
+            }
+
+            stopSpeech() {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            }
+
+            playClick() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.09);
+            }
+
+            playDrop() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(380, now);
+                osc.frequency.exponentialRampToValueAtTime(920, now + 0.16);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.18);
+            }
+
+            playPour(duration = 1.2) {
+                if (this.isMuted) return;
+                this.init();
+                const bufferSize = this.ctx.sampleRate * duration;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(650, this.ctx.currentTime);
+                filter.Q.value = 1.8;
+
+                const gain = this.ctx.createGain();
+                const now = this.ctx.currentTime;
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(0.16, now + 0.15);
+                gain.gain.linearRampToValueAtTime(0.14, now + duration - 0.2);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+            }
+
+            playStir() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                for (let i = 0; i < 4; i++) {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(1400 + i * 180, now + i * 0.22);
+                    gain.gain.setValueAtTime(0.08, now + i * 0.22);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.22 + 0.12);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.22);
+                    osc.stop(now + i * 0.22 + 0.13);
+                }
+            }
+
+            playSuccess() {
+                if (this.isMuted) return;
+                this.init();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
+                const now = this.ctx.currentTime;
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+                    gain.gain.setValueAtTime(0.18, now + idx * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.1);
+                    osc.stop(now + idx * 0.1 + 0.36);
+                });
+            }
+
+            playEncourage() {
+                if (this.isMuted) return;
+                this.init();
+                const notes = [440, 392];
+                const now = this.ctx.currentTime;
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+                    gain.gain.setValueAtTime(0.14, now + idx * 0.16);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.16);
+                    osc.stop(now + idx * 0.16 + 0.26);
+                });
+            }
+
+            startBgMusic() {
+                if (this.isMuted || this.isBgPlaying) return;
+                this.init();
+                this.isBgPlaying = true;
+                const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+                let step = 0;
+                this.bgInterval = setInterval(() => {
+                    if (this.isMuted || !this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    const freq = scale[(step * 2 + (step % 3)) % scale.length];
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.025, now + 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.9);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.95);
+                    step++;
+                }, 950);
+            }
+
+            stopBgMusic() {
+                this.isBgPlaying = false;
+                if (this.bgInterval) {
+                    clearInterval(this.bgInterval);
+                    this.bgInterval = null;
+                }
+            }
+        }
+        const soundManager = new SoundManager();
+
+        /**
+         * ============================================================================
+         * 2. NHÂN VẬT ĐỒNG HÀNH "NHÀ KHOA HỌC NHÍ" (5 TRẠNG THÁI BIỂU CẢM SVG 3D-STYLE)
+         * ============================================================================
+         */
+        function getScientistSVG(emotion = 'happy') {
+            // 5 biểu cảm: happy (Vui vẻ), think (Suy nghĩ), amazed (Ngạc nhiên), excited (Hào hứng), encourage (Khích lệ)
+            let brows = '';
+            let mouth = '';
+            let eyes = '';
+            let extra = '';
+
+            if (emotion === 'happy') {
+                brows = `<path d="M36 44 Q43 40 50 44" stroke="#5c3a21" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                         <path d="M70 44 Q77 40 84 44" stroke="#5c3a21" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+                eyes = `<circle cx="43" cy="52" r="4.5" fill="#1e293b"/><circle cx="44.5" cy="50.5" r="1.5" fill="#fff"/>
+                        <circle cx="77" cy="52" r="4.5" fill="#1e293b"/><circle cx="78.5" cy="50.5" r="1.5" fill="#fff"/>`;
+                mouth = `<path d="M50 68 Q60 77 70 68" stroke="#be123c" stroke-width="3" fill="#fb7185" stroke-linecap="round"/>`;
+            } else if (emotion === 'think') {
+                brows = `<path d="M36 42 Q43 38 50 43" stroke="#5c3a21" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                         <path d="M70 46 Q77 44 84 45" stroke="#5c3a21" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+                eyes = `<circle cx="44" cy="51" r="4.5" fill="#1e293b"/><circle cx="45.5" cy="49.5" r="1.5" fill="#fff"/>
+                        <circle cx="78" cy="51" r="4.5" fill="#1e293b"/><circle cx="79.5" cy="49.5" r="1.5" fill="#fff"/>`;
+                mouth = `<path d="M53 70 Q60 67 67 70" stroke="#9f1239" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+                extra = `<text x="88" y="32" font-size="18" font-weight="bold" fill="#0284c7">?</text>`;
+            } else if (emotion === 'amazed') {
+                brows = `<path d="M35 39 Q43 33 51 39" stroke="#5c3a21" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                         <path d="M69 39 Q77 33 85 39" stroke="#5c3a21" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+                eyes = `<circle cx="43" cy="52" r="5.5" fill="#1e293b"/><circle cx="45" cy="50" r="2" fill="#fff"/>
+                        <circle cx="77" cy="52" r="5.5" fill="#1e293b"/><circle cx="79" cy="50" r="2" fill="#fff"/>`;
+                mouth = `<ellipse cx="60" cy="71" rx="6" ry="7" fill="#be123c"/>`;
+                extra = `<text x="86" y="34" font-size="18">✨</text>`;
+            } else if (emotion === 'excited') {
+                brows = `<path d="M35 41 Q43 36 51 41" stroke="#5c3a21" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                         <path d="M69 41 Q77 36 85 41" stroke="#5c3a21" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+                eyes = `<path d="M38 53 Q43 46 48 53" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M72 53 Q77 46 82 53" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+                mouth = `<path d="M48 67 Q60 80 72 67 Z" fill="#e11d48"/>`;
+                extra = `<text x="85" y="32" font-size="18">🌟</text>`;
+            } else { // encourage
+                brows = `<path d="M36 45 Q43 42 50 45" stroke="#5c3a21" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                         <path d="M70 45 Q77 42 84 45" stroke="#5c3a21" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+                eyes = `<circle cx="43" cy="52" r="4.5" fill="#1e293b"/><circle cx="44.5" cy="50.5" r="1.5" fill="#fff"/>
+                        <circle cx="77" cy="52" r="4.5" fill="#1e293b"/><circle cx="78.5" cy="50.5" r="1.5" fill="#fff"/>`;
+                mouth = `<path d="M51 69 Q60 75 69 69" stroke="#be123c" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+                extra = `<text x="86" y="34" font-size="16">💪</text>`;
+            }
+
+            return `
+            <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                <defs>
+                    <radialGradient id="faceGrad" cx="45%" cy="40%" r="60%">
+                        <stop offset="0%" stop-color="#ffedd5"/>
+                        <stop offset="100%" stop-color="#fed7aa"/>
+                    </radialGradient>
+                    <linearGradient id="coatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="100%" stop-color="#e2e8f0"/>
+                    </linearGradient>
+                </defs>
+                <!-- Áo blouse trắng -->
+                <path d="M25 118 C25 92, 95 92, 95 118 Z" fill="url(#coatGrad)" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- Áo trong xanh dương -->
+                <path d="M48 92 L60 112 L72 92 Z" fill="#0284c7"/>
+                <!-- Cổ áo blouse -->
+                <path d="M44 90 L54 106 L48 90 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+                <path d="M76 90 L66 106 L72 90 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+                <!-- Tai -->
+                <circle cx="29" cy="56" r="7" fill="#fed7aa"/>
+                <circle cx="91" cy="56" r="7" fill="#fed7aa"/>
+                <!-- Khuôn mặt -->
+                <rect x="31" y="26" width="58" height="58" rx="26" fill="url(#faceGrad)"/>
+                <!-- Má hồng -->
+                <ellipse cx="39" cy="62" rx="5" ry="3" fill="#fda4af" opacity="0.6"/>
+                <ellipse cx="81" cy="62" rx="5" ry="3" fill="#fda4af" opacity="0.6"/>
+                <!-- Tóc nâu năng động -->
+                <path d="M29 45 C27 18, 52 10, 65 16 C78 10, 95 20, 91 45 C87 30, 74 28, 60 30 C46 28, 33 30, 29 45 Z" fill="#78350f"/>
+                <path d="M52 15 Q60 6 68 15" fill="#78350f"/>
+                <!-- Kính bảo hộ khoa học trong suốt -->
+                <rect x="31" y="43" width="25" height="18" rx="6" fill="rgba(186, 230, 253, 0.35)" stroke="#0284c7" stroke-width="2.5"/>
+                <rect x="64" y="43" width="25" height="18" rx="6" fill="rgba(186, 230, 253, 0.35)" stroke="#0284c7" stroke-width="2.5"/>
+                <line x1="56" y1="51" x2="64" y2="51" stroke="#0284c7" stroke-width="2.5"/>
+                ${brows}
+                ${eyes}
+                ${mouth}
+                ${extra}
+            </svg>`;
+        }
+
+        /**
+         * ============================================================================
+         * 3. DỮ LIỆU KHOA HỌC CHUẨN CT GDPT 2018 CHO 4 TRẠM THÍ NGHIỆM
+         * ============================================================================
+         */
+        const STATIONS_DATA = {
+            1: {
+                id: 1,
+                title: "Trạm 1: Hồ Nước Trong Veo",
+                subtitle: "Tính chất cơ bản của nước (Màu sắc & Hình dạng)",
+                seeSpeech: "Chào mừng bạn đến Trạm 1! Trên bàn có vòi nước tinh khiết cùng 3 vật chứa bằng thủy tinh trong suốt: Cốc trụ, Bát rộng và Bình cầu. Hãy xoay camera quan sát nhé!",
+                discoverQuestion: "Quan sát 3 vật chứa sau khi rót nước: Tại sao ta nhìn xuyên qua nước thấy rõ vạch chia phía sau, và hình dạng nước ở 3 bình lại khác nhau?",
+                discoverOptions: [
+                    "Vì nước trong suốt, không màu và không có hình dạng nhất định.",
+                    "Vì nước tự đổi màu theo từng loại thủy tinh khác nhau.",
+                    "Vì nước là chất rắn nên bị ép theo khuôn."
+                ],
+                discoverCorrect: 0,
+                discoverExplain: "Chính xác! Nước tinh khiết trong suốt, không màu, không mùi, không vị và không có hình dạng nhất định mà luôn mang hình dạng của vật chứa nó."
+            },
+            2: {
+                id: 2,
+                title: "Trạm 2: Dòng Chảy Kỳ Diệu",
+                subtitle: "Khả năng chảy và lan tỏa của nước",
+                seeSpeech: "Chào mừng đến Trạm 2! Ở đây có một bình nước đặt phía trên máng dẫn có thể điều chỉnh độ nghiêng và một khay hứng phía dưới.",
+                discoverQuestion: "Quan sát thí nghiệm vừa thực hiện: Khi độ nghiêng máng càng lớn và nước rơi xuống mặt khay phẳng, hiện tượng gì xảy ra?",
+                discoverOptions: [
+                    "Nước chảy càng nhanh từ cao xuống thấp và lan tỏa đều ra xung quanh mặt khay.",
+                    "Nước vo tròn thành một viên bi cứng ở giữa khay.",
+                    "Nước chỉ chảy theo một đường thẳng hẹp mà không lan ra."
+                ],
+                discoverCorrect: 0,
+                discoverExplain: "Tuyệt vời! Nước luôn chảy từ cao xuống thấp và khi gặp bề mặt phẳng sẽ lan ra khắp mọi phía."
+            },
+            3: {
+                id: 3,
+                title: "Trạm 3: Bí Mật Thấm Nước",
+                subtitle: "Tính thấm và không thấm nước của vật liệu",
+                seeSpeech: "Chào mừng đến Trạm 3! Trên bàn thí nghiệm có ống nhỏ giọt chứa nước và 3 mẫu vật liệu: Khăn vải bông, Giấy ăn và Đĩa sứ tráng men.",
+                discoverQuestion: "Qua quan sát giọt nước trên 3 bề mặt, em rút ra nhận xét gì về tính thấm của nước?",
+                discoverOptions: [
+                    "Nước thấm qua mọi vật liệu trên Trái Đất.",
+                    "Nước thấm qua một số vật (vải, giấy) và không thấm qua một số vật khác (sứ, thủy tinh, nilon).",
+                    "Nước không thể thấm qua bất kỳ vật liệu nào."
+                ],
+                discoverCorrect: 1,
+                discoverExplain: "Chuẩn xác! Giữa các sợi vải và giấy có các khe hở nhỏ li ti nên nước thấm qua và lan rộng; còn bề mặt đĩa sứ đặc khít nên nước đọng thành giọt tròn."
+            },
+            4: {
+                id: 4,
+                title: "Trạm 4: Xưởng Hòa Tan",
+                subtitle: "Khả năng hòa tan một số chất của nước",
+                seeSpeech: "Chào mừng đến Trạm 4! Chúng ta có cốc nước tinh khiết, đũa thủy tinh và 3 chất: Muối tinh, Đường trắng và Cát vàng.",
+                discoverQuestion: "Khi khuấy đều hỗn hợp trong cốc thủy tinh, tại sao ta không còn thấy hạt muối hay đường nữa, trong khi hạt cát vẫn nằm dưới đáy?",
+                discoverOptions: [
+                    "Vì muối và đường bị nước hòa tan thành dung dịch trong suốt, còn cát không hòa tan trong nước.",
+                    "Vì muối và đường bay hơi lên không trung.",
+                    "Vì cát nhẹ hơn nên nổi trên mặt nước."
+                ],
+                discoverCorrect: 0,
+                discoverExplain: "Xuất sắc! Nước có thể hòa tan một số chất như muối, đường (các hạt tách nhỏ phân tán đều trong nước) và không hòa tan một số chất như cát."
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 4. MÔI TRƯỜNG PHÒNG THÍ NGHIỆM 3D CHÂN THỰC (THREE.JS + WEBGL PBR)
+         * ============================================================================
+         */
+        class Lab3DWorld {
+            constructor(container) {
+                this.container = container;
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0xdbeafe);
+                this.scene.fog = new THREE.FogExp2(0xdbeafe, 0.022);
+
+                this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+                // Lùi camera nhẹ và nâng góc nhìn để bàn thí nghiệm nằm gọn ở khoảng trống phía trên Bottom Dock
+                this.camera.position.set(0, 4.4, 8.6);
+
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                this.renderer.toneMappingExposure = 1.15;
+                container.appendChild(this.renderer.domElement);
+
+                // OrbitControls cho phép xoay, zoom mượt mà trên chuột và màn hình cảm ứng
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.06;
+                this.controls.maxPolarAngle = Math.PI * 0.48;
+                this.controls.minPolarAngle = 0.15;
+                this.controls.minDistance = 3.5;
+                this.controls.maxDistance = 14.5;
+                // Hạ target xuống y = 0.85 để đẩy toàn bộ bàn thí nghiệm 3D lên nửa trên màn hình, tránh bị bảng đáy che
+                this.controls.target.set(0, 0.85, 0);
+
+                this.raycaster = new THREE.Raycaster();
+                this.pointer = new THREE.Vector2();
+                this.interactiveObjects = [];
+                this.floatingLabels = [];
+                this.stationGroup = new THREE.Group();
+                this.scene.add(this.stationGroup);
+
+                this.activeStation = 0;
+                this.clock = new THREE.Clock();
+                this.state = {};
+
+                this.setupLights();
+                this.buildLaboratoryRoom();
+                this.bindEvents();
+                this.animate();
+            }
+
+            setupLights() {
+                const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.85);
+                hemiLight.position.set(0, 15, 0);
+                this.scene.add(hemiLight);
+
+                const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+                dirLight.position.set(6, 12, 8);
+                dirLight.castShadow = true;
+                dirLight.shadow.mapSize.width = 2048;
+                dirLight.shadow.mapSize.height = 2048;
+                dirLight.shadow.camera.near = 1;
+                dirLight.shadow.camera.far = 30;
+                const d = 8;
+                dirLight.shadow.camera.left = -d;
+                dirLight.shadow.camera.right = d;
+                dirLight.shadow.camera.top = d;
+                dirLight.shadow.camera.bottom = -d;
+                dirLight.shadow.bias = -0.0005;
+                this.scene.add(dirLight);
+
+                const rimLight = new THREE.PointLight(0x38bdf8, 0.7, 20);
+                rimLight.position.set(-6, 6, -5);
+                this.scene.add(rimLight);
+            }
+
+            buildLaboratoryRoom() {
+                // Tông nền phòng thí nghiệm hiện đại ấm áp & có chiều sâu
+                this.scene.background = new THREE.Color(0xcbd5e1);
+                this.scene.fog = new THREE.FogExp2(0xcbd5e1, 0.016);
+
+                // Tạo vân gạch sàn phòng thí nghiệm hiện đại bằng Canvas
+                const canvas = document.createElement('canvas');
+                canvas.width = 256;
+                canvas.height = 256;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(0, 0, 256, 256);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(0, 0, 256, 256);
+
+                const floorTex = new THREE.CanvasTexture(canvas);
+                floorTex.wrapS = THREE.RepeatWrapping;
+                floorTex.wrapT = THREE.RepeatWrapping;
+                floorTex.repeat.set(16, 16);
+
+                const floor = new THREE.Mesh(
+                    new THREE.PlaneGeometry(40, 40),
+                    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.45, metalness: 0.1 })
+                );
+                floor.rotation.x = -Math.PI / 2;
+                floor.position.y = -1.6;
+                floor.receiveShadow = true;
+                this.scene.add(floor);
+
+                // Mặt bàn thí nghiệm màu xanh đá đen (Dark Lab Slate) giúp nổi bật vật liệu trắng, sứ, giấy ăn và thủy tinh
+                const tableCanvas = document.createElement('canvas');
+                tableCanvas.width = 512;
+                tableCanvas.height = 512;
+                const tCtx = tableCanvas.getContext('2d');
+                tCtx.fillStyle = '#1e3a5f';
+                tCtx.fillRect(0, 0, 512, 512);
+                tCtx.strokeStyle = 'rgba(125, 211, 252, 0.14)';
+                tCtx.lineWidth = 2;
+                for (let g = 0; g <= 512; g += 64) {
+                    tCtx.beginPath(); tCtx.moveTo(g, 0); tCtx.lineTo(g, 512); tCtx.stroke();
+                    tCtx.beginPath(); tCtx.moveTo(0, g); tCtx.lineTo(512, g); tCtx.stroke();
+                }
+                const tableTex = new THREE.CanvasTexture(tableCanvas);
+                tableTex.wrapS = THREE.RepeatWrapping;
+                tableTex.wrapT = THREE.RepeatWrapping;
+                tableTex.repeat.set(4, 2);
+
+                const tableTop = new THREE.Mesh(
+                    new THREE.BoxGeometry(8.2, 0.28, 4.6),
+                    new THREE.MeshStandardMaterial({ map: tableTex, roughness: 0.32, metalness: 0.12 })
+                );
+                tableTop.position.set(0, -0.14, 0);
+                tableTop.receiveShadow = true;
+                tableTop.castShadow = true;
+                this.scene.add(tableTop);
+
+                // Viền bàn sáng nổi bật
+                const tableTrim = new THREE.Mesh(
+                    new THREE.BoxGeometry(8.34, 0.14, 4.74),
+                    new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.3 })
+                );
+                tableTrim.position.set(0, -0.22, 0);
+                this.scene.add(tableTrim);
+
+                // Chân bàn kim loại
+                const legGeo = new THREE.CylinderGeometry(0.14, 0.14, 1.4, 16);
+                const legMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.3 });
+                [[-3.6, -0.9, -1.9], [3.6, -0.9, -1.9], [-3.6, -0.9, 1.9], [3.6, -0.9, 1.9]].forEach(pos => {
+                    const leg = new THREE.Mesh(legGeo, legMat);
+                    leg.position.set(...pos);
+                    leg.castShadow = true;
+                    this.scene.add(leg);
+                });
+
+                // --- TRANG TRÍ BỐI CẢNH PHÒNG THÍ NGHIỆM KHOA HỌC PHÍA SAU ---
+                const backWall = new THREE.Mesh(
+                    new THREE.BoxGeometry(26, 11, 0.4),
+                    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
+                );
+                backWall.position.set(0, 3.6, -7.8);
+                this.scene.add(backWall);
+
+                // Chân tường ốp xanh hiện đại
+                const dadoWall = new THREE.Mesh(
+                    new THREE.BoxGeometry(26, 2.6, 0.44),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5 })
+                );
+                dadoWall.position.set(0, -0.3, -7.78);
+                this.scene.add(dadoWall);
+
+                // 1. Bảng tranh khoa học treo tường (Vòng tuần hoàn nước & Bảng tuần hoàn)
+                const createLabPoster = (title, bgHex, accentHex, lines) => {
+                    const pCanvas = document.createElement('canvas');
+                    pCanvas.width = 512;
+                    pCanvas.height = 360;
+                    const pCtx = pCanvas.getContext('2d');
+                    pCtx.fillStyle = bgHex;
+                    pCtx.fillRect(0, 0, 512, 360);
+                    pCtx.fillStyle = accentHex;
+                    pCtx.fillRect(0, 0, 512, 64);
+                    pCtx.fillStyle = '#ffffff';
+                    pCtx.font = 'bold 26px sans-serif';
+                    pCtx.textAlign = 'center';
+                    pCtx.fillText(title, 256, 42);
+
+                    // Vẽ biểu đồ minh họa khoa học trên poster
+                    pCtx.fillStyle = '#e0f2fe';
+                    pCtx.fillRect(36, 90, 440, 230);
+                    lines.forEach((item, i) => {
+                        pCtx.fillStyle = item.color;
+                        pCtx.beginPath();
+                        pCtx.arc(110 + i * 145, 175, 38, 0, Math.PI * 2);
+                        pCtx.fill();
+                        pCtx.fillStyle = '#0f172a';
+                        pCtx.font = 'bold 18px sans-serif';
+                        pCtx.fillText(item.label, 110 + i * 145, 245);
+                    });
+                    return new THREE.CanvasTexture(pCanvas);
+                };
+
+                const posterLeftTex = createLabPoster('TÍNH CHẤT CỦA NƯỚC (H2O)', '#ffffff', '#0284c7', [
+                    { label: 'TRONG SUỐT', color: '#38bdf8' },
+                    { label: 'CHẢY LAN', color: '#0ea5e9' },
+                    { label: 'HÒA TAN', color: '#f59e0b' }
+                ]);
+                const posterFrameL = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.4, 2.4, 0.08),
+                    new THREE.MeshStandardMaterial({ map: posterLeftTex, roughness: 0.4 })
+                );
+                posterFrameL.position.set(-4.6, 3.6, -7.52);
+                this.scene.add(posterFrameL);
+
+                // 2. Cửa sổ phòng thí nghiệm có ánh sáng tự nhiên bên phải
+                const winFrame = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.6, 2.8, 0.12),
+                    new THREE.MeshStandardMaterial({ color: 0x334155 })
+                );
+                winFrame.position.set(4.8, 3.7, -7.52);
+                const winGlass = new THREE.Mesh(
+                    new THREE.PlaneGeometry(3.3, 2.5),
+                    new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+                );
+                winGlass.position.set(4.8, 3.7, -7.45);
+                this.scene.add(winFrame, winGlass);
+                // Nan cửa sổ
+                for (let b = -1.1; b <= 1.1; b += 1.1) {
+                    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.5, 0.14), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+                    bar.position.set(4.8 + b, 3.7, -7.46);
+                    this.scene.add(bar);
+                }
+
+                // 3. Hệ tủ kệ dụng cụ thí nghiệm ở chính giữa hậu cảnh
+                const cabinetBack = new THREE.Mesh(
+                    new THREE.BoxGeometry(4.4, 3.4, 0.6),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+                );
+                cabinetBack.position.set(0, 3.2, -7.3);
+                this.scene.add(cabinetBack);
+
+                const shelfMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 });
+                const flaskColors = [0x38bdf8, 0x34d399, 0xfbbf24, 0xf472b6, 0x60a5fa];
+                for (let s = 0; s < 3; s++) {
+                    const shelfY = 2.0 + s * 1.1;
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.1, 0.68), shelfMat);
+                    shelf.position.set(0, shelfY, -7.25);
+                    this.scene.add(shelf);
+
+                    // Đặt các bình tam giác và lọ hóa chất trang trí trên từng tầng kệ
+                    for (let f = -1.6; f <= 1.6; f += 0.8) {
+                        const color = flaskColors[(s + Math.round(f + 2)) % flaskColors.length];
+                        const flask = new THREE.Mesh(
+                            new THREE.ConeGeometry(0.22, 0.55, 16),
+                            new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity: 0.75, roughness: 0.1 })
+                        );
+                        flask.position.set(f, shelfY + 0.32, -7.15);
+                        this.scene.add(flask);
+                    }
+                }
+
+                // 4. Đèn trần phòng thí nghiệm hiện đại
+                [-3.2, 3.2].forEach(lx => {
+                    const lamp = new THREE.Mesh(
+                        new THREE.BoxGeometry(2.4, 0.12, 0.5),
+                        new THREE.MeshBasicMaterial({ color: 0xffffff })
+                    );
+                    lamp.position.set(lx, 6.2, -3.5);
+                    this.scene.add(lamp);
+                });
+            }
+
+            // Vật liệu thủy tinh PBR trong suốt
+            getGlassMaterial() {
+                return new THREE.MeshPhysicalMaterial({
+                    color: 0xffffff,
+                    transparent: true,
+                    opacity: 0.34,
+                    roughness: 0.08,
+                    metalness: 0.05,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+            }
+
+            // Vật liệu nước tinh khiết phản xạ ánh sáng
+            getWaterMaterial(opacity = 0.78) {
+                return new THREE.MeshPhysicalMaterial({
+                    color: 0x38bdf8,
+                    emissive: 0x0284c7,
+                    emissiveIntensity: 0.12,
+                    transparent: true,
+                    opacity: opacity,
+                    roughness: 0.05,
+                    metalness: 0.1,
+                    side: THREE.DoubleSide
+                });
+            }
+
+            clearStationScene() {
+                while (this.stationGroup.children.length > 0) {
+                    const child = this.stationGroup.children[0];
+                    this.stationGroup.remove(child);
+                }
+                this.interactiveObjects = [];
+                this.floatingLabels.forEach(l => l.el.remove());
+                this.floatingLabels = [];
+                this.state = {};
+            }
+
+            addFloatingLabel(obj3D, text, yOffset = 0.6) {
+                const el = document.createElement('div');
+                el.className = 'absolute px-2 py-0.5 rounded-lg bg-slate-900/75 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-bold shadow border border-sky-400/40 transform -translate-x-1/2 -translate-y-full whitespace-nowrap transition-opacity duration-150 pointer-events-none';
+                el.textContent = text;
+                document.getElementById('labels-layer').appendChild(el);
+                this.floatingLabels.push({ obj: obj3D, el, yOffset });
+            }
+
+            loadStationScene(stationId) {
+                this.clearStationScene();
+                this.activeStation = stationId;
+
+                if (stationId === 0) {
+                    // Cảnh sân khấu mở đầu & vinh danh: Nhân vật Nhà khoa học nhí 3D cầm bình tam giác chứa dung dịch phát sáng
+                    this.buildScientist3DHero();
+                } else if (stationId === 1) {
+                    this.buildStation1();
+                } else if (stationId === 2) {
+                    this.buildStation2();
+                } else if (stationId === 3) {
+                    this.buildStation3();
+                } else if (stationId === 4) {
+                    this.buildStation4();
+                }
+            }
+
+            /**
+             * MÔ HÌNH NHÂN VẬT NHÀ KHOA HỌC NHÍ 3D TRÊN SÂN KHẤU MỞ ĐẦU & TRAO THƯỞNG
+             */
+            buildScientist3DHero() {
+                const hero = new THREE.Group();
+                hero.position.set(0, 0, 0.45);
+
+                // Bục tròn phát sáng dưới chân nhân vật tạo điểm nhấn sân khấu
+                const pedestal = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.85, 0.95, 0.06, 36),
+                    new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.2 })
+                );
+                pedestal.position.y = 0.03;
+                hero.add(pedestal);
+
+                const skinMat = new THREE.MeshStandardMaterial({ color: 0xffdbac, roughness: 0.42 });
+                const coatMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+                const hairMat = new THREE.MeshStandardMaterial({ color: 0x9a5b25, roughness: 0.6 });
+                const pantsMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 });
+                const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 });
+                const glassFrameMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.2 });
+
+                // Giày & Chân
+                [-0.22, 0.22].forEach(lx => {
+                    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.38), shoeMat);
+                    shoe.position.set(lx, 0.12, 0.06);
+                    shoe.castShadow = true;
+                    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.095, 0.55, 16), pantsMat);
+                    leg.position.set(lx, 0.46, 0);
+                    leg.castShadow = true;
+                    hero.add(shoe, leg);
+                });
+
+                // Thân áo blouse trắng phòng thí nghiệm
+                const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.43, 1.15, 24), coatMat);
+                coat.position.set(0, 1.26, 0);
+                coat.castShadow = true;
+                hero.add(coat);
+
+                // Cổ áo sơ mi xanh & cà vạt nhỏ
+                const shirt = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.38, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+                shirt.rotation.x = Math.PI;
+                shirt.position.set(0, 1.66, 0.25);
+                hero.add(shirt);
+
+                // Đầu nhân vật hoạt hình 3D tỷ lệ dễ thương
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 2.3, 0);
+
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.47, 32, 28), skinMat);
+                head.castShadow = true;
+                headGroup.add(head);
+
+                // Tai 2 bên
+                [-0.46, 0.46].forEach(ex => {
+                    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 16), skinMat);
+                    ear.position.set(ex, -0.02, 0);
+                    headGroup.add(ear);
+                });
+
+                // Mái tóc nâu bồng bềnh
+                const hairCap = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.5, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.56),
+                    hairMat
+                );
+                hairCap.rotation.x = -0.22;
+                hairCap.position.set(0, 0.06, -0.04);
+                headGroup.add(hairCap);
+
+                // Chỏm tóc dựng năng động phía trước
+                [-0.15, 0, 0.16].forEach((tx, i) => {
+                    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.3, 12), hairMat);
+                    tuft.position.set(tx, 0.54, 0.14 - i * 0.02);
+                    tuft.rotation.x = 0.38;
+                    tuft.rotation.z = -tx * 1.2;
+                    headGroup.add(tuft);
+                });
+
+                // Mắt to tròn & Kính bảo hộ khoa học tròn
+                [-0.16, 0.16].forEach(gx => {
+                    const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+                    eyeWhite.position.set(gx, 0.04, 0.42);
+                    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+                    pupil.position.set(gx, 0.04, 0.485);
+
+                    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.024, 12, 28), glassFrameMat);
+                    rim.position.set(gx, 0.04, 0.48);
+                    const lens = new THREE.Mesh(
+                        new THREE.CircleGeometry(0.145, 24),
+                        new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.32, roughness: 0.05 })
+                    );
+                    lens.position.set(gx, 0.04, 0.478);
+                    headGroup.add(eyeWhite, pupil, rim, lens);
+                });
+
+                // Cầu kính & Mũi & Miệng (có thể mấp máy khi nói)
+                const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.08, 8), glassFrameMat);
+                bridge.rotation.z = Math.PI / 2;
+                bridge.position.set(0, 0.05, 0.49);
+
+                const nose = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), skinMat);
+                nose.position.set(0, -0.05, 0.48);
+
+                const mouthMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.095, 16, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xbe123c })
+                );
+                mouthMesh.scale.set(1.25, 0.45, 0.5);
+                mouthMesh.position.set(0, -0.16, 0.44);
+
+                headGroup.add(bridge, nose, mouthMesh);
+                hero.add(headGroup);
+
+                // Tay phải vẫy chào thân thiện
+                const rightArmPivot = new THREE.Group();
+                rightArmPivot.position.set(-0.38, 1.66, 0);
+                const rArm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.58, 16), coatMat);
+                rArm.position.set(-0.18, 0.18, 0.08);
+                rArm.rotation.z = 0.85;
+                const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 16), skinMat);
+                rHand.position.set(-0.4, 0.36, 0.12);
+                rightArmPivot.add(rArm, rHand);
+                hero.add(rightArmPivot);
+
+                // Tay trái nâng bình tam giác thủy tinh chứa dung dịch xanh ngọc phát sáng
+                const leftArmPivot = new THREE.Group();
+                leftArmPivot.position.set(0.38, 1.58, 0);
+                const lArm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.55, 16), coatMat);
+                lArm.position.set(0.2, 0.05, 0.14);
+                lArm.rotation.z = -0.65;
+                lArm.rotation.x = -0.35;
+                const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 16), skinMat);
+                lHand.position.set(0.42, 0.18, 0.26);
+
+                // Bình tam giác Erlenmeyer thủy tinh + Nước xanh phát sáng
+                const flaskGroup = new THREE.Group();
+                flaskGroup.position.set(0.46, 0.45, 0.28);
+                flaskGroup.rotation.z = -0.18;
+                const flaskBody = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.52, 28, 1, true), this.getGlassMaterial());
+                const flaskNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.25, 20, 1, true), this.getGlassMaterial());
+                flaskNeck.position.y = 0.36;
+                const flaskLiquid = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.24, 0.32, 28),
+                    new THREE.MeshPhysicalMaterial({
+                        color: 0x22d3ee,
+                        emissive: 0x06b6d4,
+                        emissiveIntensity: 0.45,
+                        transparent: true,
+                        opacity: 0.88,
+                        roughness: 0.05
+                    })
+                );
+                flaskLiquid.position.y = -0.09;
+                flaskGroup.add(flaskBody, flaskNeck, flaskLiquid);
+
+                leftArmPivot.add(lArm, lHand, flaskGroup);
+                hero.add(leftArmPivot);
+
+                // Các bong bóng nước phát sáng bay lơ lửng xung quanh nhân vật
+                const heroBubbles = [];
+                const bGeo = new THREE.SphereGeometry(0.06, 14, 14);
+                const bMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 0.3, transparent: true, opacity: 0.7 });
+                for (let b = 0; b < 14; b++) {
+                    const bubble = new THREE.Mesh(bGeo, bMat);
+                    const angle = (b / 14) * Math.PI * 2;
+                    const rad = 1.0 + (b % 3) * 0.35;
+                    bubble.position.set(Math.cos(angle) * rad, 0.4 + (b * 0.22) % 2.8, Math.sin(angle) * rad);
+                    this.stationGroup.add(bubble);
+                    heroBubbles.push({ mesh: bubble, baseY: bubble.position.y, speed: 0.6 + (b % 4) * 0.2, phase: b });
+                }
+
+                // 2 Cốc thí nghiệm nước phát sáng trang trí 2 bên bàn
+                [[-1.75, 0.55, -0.25], [1.75, 0.65, -0.25]].forEach(([bx, bh, bz]) => {
+                    const beaker = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, bh * 1.5, 24, 1, true), this.getGlassMaterial());
+                    beaker.position.set(bx, (bh * 1.5) / 2, bz);
+                    const water = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, bh, 24), this.getWaterMaterial());
+                    water.position.set(bx, bh / 2, bz);
+                    this.stationGroup.add(beaker, water);
+                });
+
+                this.stationGroup.add(hero);
+                this.state = { hero, headGroup, rightArmPivot, flaskGroup, mouthMesh, heroBubbles, isSpeaking: false };
+            }
+
+            /**
+             * TRẠM 1: HỒ NƯỚC TRONG VEO (Màu sắc & Hình dạng của nước)
+             */
+            buildStation1() {
+                const glassMat = this.getGlassMaterial();
+                const waterMat = this.getWaterMaterial(0.75);
+
+                // Vòi nước kim loại trên giá đỡ
+                const stand = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.08, 0.12, 2.7, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.25 })
+                );
+                stand.position.set(-2.6, 1.35, -0.5);
+                stand.castShadow = true;
+                this.stationGroup.add(stand);
+
+                const pipe = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.07, 0.07, 1.6, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.8, roughness: 0.2 })
+                );
+                pipe.rotation.z = Math.PI / 2;
+                pipe.position.set(-1.85, 2.55, -0.5);
+                this.stationGroup.add(pipe);
+
+                const valve = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.22, 0.22, 0.1, 16),
+                    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3 })
+                );
+                valve.position.set(-2.1, 2.75, -0.5);
+                valve.userData = { action: 'st1_pour' };
+                this.stationGroup.add(valve);
+                this.interactiveObjects.push(valve);
+                this.addFloatingLabel(valve, '🚰 Nhấn vòi để rót nước', 0.35);
+
+                // Dòng nước chảy từ vòi
+                const stream = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.05, 0.06, 2.4, 16),
+                    this.getWaterMaterial(0.85)
+                );
+                stream.position.set(-1.15, 1.35, -0.5);
+                stream.visible = false;
+                this.stationGroup.add(stream);
+
+                // 3 Vật chứa thủy tinh: 0 = Cốc trụ, 1 = Bát rộng, 2 = Bình cầu
+                const containers = [];
+
+                // 0: Cốc trụ (Cylinder)
+                const cupGroup = new THREE.Group();
+                cupGroup.position.set(-1.15, 0, 0.3);
+                const cupGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.5, 1.35, 32, 1, true), glassMat);
+                cupGlass.position.y = 0.675;
+                const cupBase = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 32), glassMat);
+                cupBase.position.y = 0.03;
+                const cupWater = new THREE.Mesh(new THREE.CylinderGeometry(0.51, 0.48, 1.0, 32), waterMat);
+                cupWater.position.y = 0.53;
+                cupWater.scale.y = 0.001;
+                cupWater.visible = false;
+                cupGroup.add(cupGlass, cupBase, cupWater);
+                this.stationGroup.add(cupGroup);
+                this.addFloatingLabel(cupGroup, '🥛 Cốc trụ', 1.45);
+                containers.push({ group: cupGroup, water: cupWater, filled: 0, maxH: 1.0, baseY: 0.06 });
+
+                // 1: Bát rộng (Wide Bowl)
+                const bowlGroup = new THREE.Group();
+                bowlGroup.position.set(0.65, 0, 0.3);
+                const bowlGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.48, 0.75, 32, 1, true), glassMat);
+                bowlGlass.position.y = 0.375;
+                const bowlBase = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.05, 32), glassMat);
+                bowlBase.position.y = 0.025;
+                const bowlWater = new THREE.Mesh(new THREE.CylinderGeometry(0.81, 0.46, 0.58, 32), waterMat);
+                bowlWater.position.y = 0.32;
+                bowlWater.scale.y = 0.001;
+                bowlWater.visible = false;
+                bowlGroup.add(bowlGlass, bowlBase, bowlWater);
+                this.stationGroup.add(bowlGroup);
+                this.addFloatingLabel(bowlGroup, '🥣 Bát rộng', 0.9);
+                containers.push({ group: bowlGroup, water: bowlWater, filled: 0, maxH: 0.58, baseY: 0.05 });
+
+                // 2: Bình cầu (Spherical Flask)
+                const flaskGroup = new THREE.Group();
+                flaskGroup.position.set(2.45, 0, 0.3);
+                const flaskSphere = new THREE.Mesh(new THREE.SphereGeometry(0.68, 32, 24), glassMat);
+                flaskSphere.position.y = 0.68;
+                const flaskNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.65, 24, 1, true), glassMat);
+                flaskNeck.position.y = 1.55;
+                const flaskWater = new THREE.Mesh(new THREE.SphereGeometry(0.63, 32, 24), waterMat);
+                flaskWater.position.y = 0.68;
+                flaskWater.scale.set(0.001, 0.001, 0.001);
+                flaskWater.visible = false;
+                flaskGroup.add(flaskSphere, flaskNeck, flaskWater);
+                this.stationGroup.add(flaskGroup);
+                this.addFloatingLabel(flaskGroup, '⚗️ Bình cầu', 1.95);
+                containers.push({ group: flaskGroup, water: flaskWater, filled: 0, maxH: 1.0, isSphere: true });
+
+                this.state = {
+                    selectedContainer: 0,
+                    containers,
+                    stream,
+                    valve,
+                    isPouring: false,
+                    pourTimer: 0,
+                    spinContainers: false
+                };
+            }
+
+            /**
+             * TRẠM 2: DÒNG CHẢY KỲ DIỆU (Chảy từ cao xuống thấp & lan tỏa)
+             */
+            buildStation2() {
+                // Giá đỡ nâng máng
+                const post = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.25, 2.6, 0.25),
+                    new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6 })
+                );
+                post.position.set(-2.3, 1.3, 0);
+                this.stationGroup.add(post);
+
+                // Máng dẫn nước có thể thay đổi độ nghiêng
+                const chuteGroup = new THREE.Group();
+                chuteGroup.position.set(-2.1, 1.8, 0);
+                chuteGroup.rotation.z = -0.35; // ~20 độ
+
+                const chuteFloor = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.4, 0.08, 0.85),
+                    new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.2 })
+                );
+                chuteFloor.position.set(1.7, 0, 0);
+                const wall1 = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.4, 0.24, 0.06),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7 })
+                );
+                wall1.position.set(1.7, 0.12, 0.4);
+                const wall2 = wall1.clone();
+                wall2.position.z = -0.4;
+
+                // Dòng nước trượt trên máng
+                const chuteWater = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.35, 0.06, 0.72),
+                    this.getWaterMaterial(0.85)
+                );
+                chuteWater.position.set(1.7, 0.06, 0);
+                chuteWater.visible = false;
+
+                chuteGroup.add(chuteFloor, wall1, wall2, chuteWater);
+                this.stationGroup.add(chuteGroup);
+                this.addFloatingLabel(chuteGroup, '🛝 Máng dẫn nước', 0.5);
+
+                // Bình rót nước ở đầu máng
+                const pitcher = new THREE.Group();
+                pitcher.position.set(-2.2, 2.55, 0);
+                const pitcherBody = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.4, 0.45, 0.9, 24),
+                    this.getGlassMaterial()
+                );
+                const pitcherLiquid = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.37, 0.42, 0.7, 24),
+                    this.getWaterMaterial(0.85)
+                );
+                pitcherLiquid.position.y = -0.08;
+                pitcher.add(pitcherBody, pitcherLiquid);
+                pitcherBody.userData = { action: 'st2_pour' };
+                this.stationGroup.add(pitcher);
+                this.interactiveObjects.push(pitcherBody);
+                this.addFloatingLabel(pitcher, '🫗 Bình nước (Nhấn để rót)', 0.65);
+
+                // Khay hứng nước rộng ở phía dưới
+                const trayGroup = new THREE.Group();
+                trayGroup.position.set(1.85, 0, 0);
+                const trayBase = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.6, 0.08, 2.2),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+                );
+                trayBase.position.y = 0.04;
+                const trayWater = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.95, 0.95, 0.06, 32),
+                    this.getWaterMaterial(0.82)
+                );
+                trayWater.position.y = 0.1;
+                trayWater.scale.set(0.01, 1, 0.01);
+                trayWater.visible = false;
+
+                // Viền khay
+                const borderMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9 });
+                const bFront = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 0.08), borderMat);
+                bFront.position.set(0, 0.125, 1.06);
+                const bBack = bFront.clone();
+                bBack.position.z = -1.06;
+                const bLeft = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.25, 2.2), borderMat);
+                bLeft.position.set(-1.26, 0.125, 0);
+                const bRight = bLeft.clone();
+                bRight.position.x = 1.26;
+
+                trayGroup.add(trayBase, trayWater, bFront, bBack, bLeft, bRight);
+                this.stationGroup.add(trayGroup);
+                this.addFloatingLabel(trayGroup, '📥 Khay hứng nước', 0.45);
+
+                // Các hạt nước bắn rơi
+                const droplets = [];
+                const dropGeo = new THREE.SphereGeometry(0.07, 12, 12);
+                const dropMat = this.getWaterMaterial(0.9);
+                for (let i = 0; i < 24; i++) {
+                    const d = new THREE.Mesh(dropGeo, dropMat);
+                    d.visible = false;
+                    this.stationGroup.add(d);
+                    droplets.push({ mesh: d, t: i / 24 });
+                }
+
+                this.state = {
+                    chuteGroup,
+                    chuteWater,
+                    pitcher,
+                    trayWater,
+                    droplets,
+                    angleDeg: 22,
+                    isFlowing: false,
+                    flowProgress: 0
+                };
+            }
+
+            /**
+             * TRẠM 3: BÍ MẬT THẤM NƯỚC (Khăn vải, Giấy ăn, Đĩa sứ)
+             */
+            buildStation3() {
+                // 3 mẫu vật liệu đặt trên bàn
+                // 0: Khăn vải bông (thấm & lan rộng)
+                const towelGroup = new THREE.Group();
+                towelGroup.position.set(-2.1, 0.04, 0.2);
+                const towelMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.6, 0.08, 1.6),
+                    new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.92 })
+                );
+                const towelWet = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.62, 0.62, 0.085, 32),
+                    new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.95 })
+                );
+                towelWet.scale.set(0.01, 1, 0.01);
+                towelWet.visible = false;
+                towelGroup.add(towelMesh, towelWet);
+                this.stationGroup.add(towelGroup);
+                this.addFloatingLabel(towelGroup, '🧣 Khăn vải bông', 0.35);
+
+                // 1: Giấy ăn (thấm nhanh & lan rộng)
+                const paperGroup = new THREE.Group();
+                paperGroup.position.set(0, 0.02, 0.2);
+                const paperMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.5, 0.03, 1.5),
+                    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 })
+                );
+                const paperWet = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.65, 0.65, 0.035, 32),
+                    new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.65 })
+                );
+                paperWet.scale.set(0.01, 1, 0.01);
+                paperWet.visible = false;
+                paperGroup.add(paperMesh, paperWet);
+                this.stationGroup.add(paperGroup);
+                this.addFloatingLabel(paperGroup, '🧻 Giấy ăn', 0.35);
+
+                // 2: Đĩa sứ tráng men (không thấm - nước đọng thành giọt tròn) - Tăng độ tương phản viền xanh ngọc & lòng sứ kem
+                const plateGroup = new THREE.Group();
+                plateGroup.position.set(2.1, 0.05, 0.2);
+                const plateRim = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.92, 0.72, 0.09, 36),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.15, metalness: 0.1 })
+                );
+                const plateMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.84, 0.66, 0.11, 36),
+                    new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.08, metalness: 0.12 })
+                );
+                const waterBeads = new THREE.Group();
+                const beadOffsets = [[0, 0], [0.24, 0.16], [-0.22, 0.19], [0.14, -0.24], [-0.2, -0.16]];
+                beadOffsets.forEach(([bx, bz]) => {
+                    const bead = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.13, 20, 16),
+                        new THREE.MeshPhysicalMaterial({
+                            color: 0x0284c7,
+                            emissive: 0x0369a1,
+                            emissiveIntensity: 0.18,
+                            transparent: true,
+                            opacity: 0.92,
+                            roughness: 0.04
+                        })
+                    );
+                    bead.scale.set(1.25, 0.6, 1.25);
+                    bead.position.set(bx, 0.09, bz);
+                    bead.visible = false;
+                    waterBeads.add(bead);
+                });
+                plateGroup.add(plateRim, plateMesh, waterBeads);
+                this.stationGroup.add(plateGroup);
+                this.addFloatingLabel(plateGroup, '🍽️ Đĩa sứ tráng men', 0.35);
+
+                // Ống nhỏ giọt (Pipette) phía trên
+                const dropper = new THREE.Group();
+                dropper.position.set(-2.1, 1.75, 0.2);
+                const glassTube = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.09, 0.04, 1.1, 20),
+                    this.getGlassMaterial()
+                );
+                const rubberBulb = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.18, 20, 20),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 })
+                );
+                rubberBulb.scale.set(1, 1.4, 1);
+                rubberBulb.position.y = 0.65;
+                dropper.add(glassTube, rubberBulb);
+                glassTube.userData = { action: 'st3_drop' };
+                rubberBulb.userData = { action: 'st3_drop' };
+                this.stationGroup.add(dropper);
+                this.interactiveObjects.push(glassTube, rubberBulb);
+                this.addFloatingLabel(dropper, '💧 Ống nhỏ giọt (Nhấn để nhỏ nước)', 0.95);
+
+                // Giọt nước đang rơi
+                const fallingDrop = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.08, 16, 16),
+                    this.getWaterMaterial(0.95)
+                );
+                fallingDrop.visible = false;
+                this.stationGroup.add(fallingDrop);
+
+                this.state = {
+                    targetIndex: 0, // 0: khăn, 1: giấy, 2: đĩa sứ
+                    dropper,
+                    fallingDrop,
+                    isDropping: false,
+                    dropY: 1.15,
+                    wetScales: [0, 0, 0],
+                    towelWet,
+                    paperWet,
+                    waterBeads
+                };
+            }
+
+            /**
+             * TRẠM 4: XƯỞNG HÒA TAN (Muối, Đường, Cát + Đũa khuấy)
+             */
+            buildStation4() {
+                // Cốc nước thủy tinh lớn ở trung tâm
+                const beakerGroup = new THREE.Group();
+                beakerGroup.position.set(0, 0, 0.2);
+                const beakerGlass = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.95, 0.9, 1.9, 36, 1, true),
+                    this.getGlassMaterial()
+                );
+                beakerGlass.position.y = 0.95;
+                const beakerBase = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.9, 0.9, 0.06, 36),
+                    this.getGlassMaterial()
+                );
+                beakerBase.position.y = 0.03;
+
+                const waterMat = this.getWaterMaterial(0.72);
+                const beakerWater = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.91, 0.87, 1.4, 36),
+                    waterMat
+                );
+                beakerWater.position.y = 0.73;
+
+                beakerGroup.add(beakerGlass, beakerBase, beakerWater);
+                this.stationGroup.add(beakerGroup);
+                this.addFloatingLabel(beakerGroup, '🥛 Cốc nước thí nghiệm', 2.05);
+
+                // Đũa thủy tinh khuấy
+                const stirRod = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.04, 0.04, 2.4, 16),
+                    new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.7, roughness: 0.05 })
+                );
+                stirRod.position.set(0.35, 1.35, 0.2);
+                stirRod.rotation.z = -0.22;
+                stirRod.userData = { action: 'st4_stir' };
+                this.stationGroup.add(stirRod);
+                this.interactiveObjects.push(stirRod);
+                this.addFloatingLabel(stirRod, '🥢 Đũa khuấy (Nhấn để khuấy)', 1.25);
+
+                // 3 Đĩa đựng chất rắn bên trái: Muối, Đường, Cát
+                const substances = [
+                    { name: '🧂 Muối tinh', color: 0xffffff, x: -2.4, z: -0.7 },
+                    { name: '🍬 Đường trắng', color: 0xfef9c3, x: -2.4, z: 0.3 },
+                    { name: '🏜️ Cát vàng', color: 0xd97706, x: -2.4, z: 1.3 }
+                ];
+                substances.forEach((sub, idx) => {
+                    const dish = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.45, 0.35, 0.1, 24),
+                        new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
+                    );
+                    dish.position.set(sub.x, 0.05, sub.z);
+                    const pile = new THREE.Mesh(
+                        new THREE.ConeGeometry(0.36, 0.25, 24),
+                        new THREE.MeshStandardMaterial({ color: sub.color, roughness: 0.8 })
+                    );
+                    pile.position.set(sub.x, 0.2, sub.z);
+                    pile.userData = { action: `st4_add_${idx}` };
+                    this.stationGroup.add(dish, pile);
+                    this.interactiveObjects.push(pile);
+                    this.addFloatingLabel(pile, sub.name, 0.3);
+                });
+
+                // Hệ thống các hạt phân tán (Particles) bên trong cốc nước
+                const particles = [];
+                const pGeo = new THREE.SphereGeometry(0.045, 10, 10);
+                for (let i = 0; i < 65; i++) {
+                    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 1 });
+                    const p = new THREE.Mesh(pGeo, mat);
+                    p.visible = false;
+                    this.stationGroup.add(p);
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = Math.random() * 0.72;
+                    particles.push({
+                        mesh: p,
+                        angle,
+                        radius,
+                        y: 0.15 + Math.random() * 1.1,
+                        speed: 1.5 + Math.random() * 2
+                    });
+                }
+
+                this.state = {
+                    currentSubstance: null, // 'salt' | 'sugar' | 'sand'
+                    particles,
+                    dissolveProgress: 0,
+                    isStirring: false,
+                    stirTimer: 0,
+                    stirRod,
+                    waterMat
+                };
+            }
+
+            bindEvents() {
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                // Hỗ trợ cả chuột và cảm ứng bảng tương tác khi chạm vào dụng cụ 3D
+                let downPos = { x: 0, y: 0 };
+                this.renderer.domElement.addEventListener('pointerdown', (e) => {
+                    downPos = { x: e.clientX, y: e.clientY };
+                });
+
+                this.renderer.domElement.addEventListener('pointerup', (e) => {
+                    const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+                    if (dist > 8) return; // Người dùng đang xoay camera
+
+                    const rect = this.renderer.domElement.getBoundingClientRect();
+                    this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                    this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                    this.raycaster.setFromCamera(this.pointer, this.camera);
+                    const intersects = this.raycaster.intersectObjects(this.interactiveObjects, false);
+                    if (intersects.length > 0 && window.app) {
+                        const action = intersects[0].object.userData.action;
+                        if (action) window.app.handle3DAction(action);
+                    }
+                });
+            }
+
+            resetCamera() {
+                this.camera.position.set(0, 4.4, 8.6);
+                this.controls.target.set(0, 0.85, 0);
+                this.controls.update();
+            }
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                const dt = Math.min(this.clock.getDelta(), 0.05);
+                this.controls.update();
+
+                // Cập nhật hoạt ảnh vật lý từng trạm
+                if (this.activeStation === 0 && this.state.hero) {
+                    const t = performance.now() * 0.003;
+                    this.state.rightArmPivot.rotation.z = Math.sin(t * 2.4) * 0.22;
+                    this.state.headGroup.rotation.y = Math.sin(t * 0.9) * 0.14;
+                    this.state.flaskGroup.position.y = 0.45 + Math.sin(t * 1.8) * 0.03;
+
+                    // Khẩu hình mấp máy khi đang đọc lời thoại giới thiệu
+                    if (this.state.mouthMesh) {
+                        this.state.mouthMesh.scale.y = this.state.isSpeaking
+                            ? 0.45 + Math.abs(Math.sin(t * 9)) * 0.75
+                            : 0.45;
+                    }
+
+                    // Bong bóng nước bay bổng quanh nhân vật
+                    if (this.state.heroBubbles) {
+                        this.state.heroBubbles.forEach(b => {
+                            b.mesh.position.y = 0.3 + ((b.baseY + t * b.speed) % 2.9);
+                            b.mesh.position.x += Math.sin(t * 2 + b.phase) * 0.002;
+                        });
+                    }
+                } else if (this.activeStation === 1 && this.state.containers) {
+                    const s = this.state;
+                    if (s.isPouring) {
+                        s.pourTimer -= dt;
+                        s.stream.visible = true;
+                        const c = s.containers[s.selectedContainer];
+                        c.filled = Math.min(1, c.filled + dt * 0.75);
+                        c.water.visible = true;
+                        if (c.isSphere) {
+                            const sc = 0.2 + c.filled * 0.8;
+                            c.water.scale.set(sc, sc, sc);
+                        } else {
+                            c.water.scale.y = Math.max(0.01, c.filled);
+                            c.water.position.y = c.baseY + (c.maxH * c.water.scale.y) / 2;
+                        }
+                        if (s.pourTimer <= 0) {
+                            s.isPouring = false;
+                            s.stream.visible = false;
+                        }
+                    }
+                    if (s.spinContainers) {
+                        s.containers.forEach(c => {
+                            c.group.rotation.y += dt * 1.4;
+                        });
+                    }
+                } else if (this.activeStation === 2 && this.state.chuteGroup) {
+                    const s = this.state;
+                    const targetRot = -(s.angleDeg * Math.PI) / 180;
+                    s.chuteGroup.rotation.z += (targetRot - s.chuteGroup.rotation.z) * 0.15;
+
+                    if (s.isFlowing) {
+                        s.pitcher.rotation.z += (-0.75 - s.pitcher.rotation.z) * 0.12;
+                        s.chuteWater.visible = true;
+                        s.trayWater.visible = true;
+
+                        const speedFactor = s.angleDeg / 20;
+                        s.flowProgress = Math.min(1, s.flowProgress + dt * 0.45 * speedFactor);
+                        const spread = Math.max(0.05, s.flowProgress);
+                        s.trayWater.scale.set(spread, 1, spread);
+
+                        // Chuyển động các giọt nước chảy dọc máng xuống khay
+                        const endX = -2.1 + Math.cos(s.chuteGroup.rotation.z) * 3.35;
+                        const endY = 1.8 + Math.sin(s.chuteGroup.rotation.z) * 3.35;
+                        s.droplets.forEach(d => {
+                            d.mesh.visible = true;
+                            d.t = (d.t + dt * 1.5 * speedFactor) % 1;
+                            if (d.t < 0.65) {
+                                const u = d.t / 0.65;
+                                d.mesh.position.set(
+                                    -2.1 + Math.cos(s.chuteGroup.rotation.z) * (3.35 * u),
+                                    1.85 + Math.sin(s.chuteGroup.rotation.z) * (3.35 * u),
+                                    (Math.sin(u * 12) * 0.15)
+                                );
+                            } else {
+                                const u = (d.t - 0.65) / 0.35;
+                                d.mesh.position.set(
+                                    endX + u * 0.55,
+                                    endY * (1 - u * u) + 0.12,
+                                    (Math.cos(u * 10) * 0.2)
+                                );
+                            }
+                        });
+                    } else {
+                        s.pitcher.rotation.z += (0 - s.pitcher.rotation.z) * 0.12;
+                    }
+                } else if (this.activeStation === 3 && this.state.dropper) {
+                    const s = this.state;
+                    const targetX = [-2.1, 0, 2.1][s.targetIndex];
+                    s.dropper.position.x += (targetX - s.dropper.position.x) * 0.18;
+
+                    if (s.isDropping) {
+                        s.fallingDrop.visible = true;
+                        s.fallingDrop.position.x = s.dropper.position.x;
+                        s.fallingDrop.position.z = 0.2;
+                        s.dropY -= dt * 3.2;
+                        s.fallingDrop.position.y = s.dropY;
+
+                        if (s.dropY <= 0.12) {
+                            s.isDropping = false;
+                            s.fallingDrop.visible = false;
+                            s.wetScales[s.targetIndex] = Math.min(1, s.wetScales[s.targetIndex] + 0.45);
+                            soundManager.playDrop();
+                        }
+                    }
+
+                    // Hiệu ứng vết ẩm lan rộng trên khăn & giấy; giọt tròn đọng trên đĩa sứ
+                    if (s.wetScales[0] > 0) {
+                        s.towelWet.visible = true;
+                        const sc0 = s.wetScales[0];
+                        s.towelWet.scale.set(sc0, 1, sc0);
+                    }
+                    if (s.wetScales[1] > 0) {
+                        s.paperWet.visible = true;
+                        const sc1 = s.wetScales[1];
+                        s.paperWet.scale.set(sc1, 1, sc1);
+                    }
+                    if (s.wetScales[2] > 0) {
+                        const count = Math.ceil(s.wetScales[2] * 5);
+                        s.waterBeads.children.forEach((b, idx) => {
+                            b.visible = idx < count;
+                        });
+                    }
+                } else if (this.activeStation === 4 && this.state.particles) {
+                    const s = this.state;
+                    if (s.isStirring) {
+                        s.stirTimer -= dt;
+                        const t = performance.now() * 0.012;
+                        s.stirRod.position.x = Math.cos(t) * 0.35;
+                        s.stirRod.position.z = 0.2 + Math.sin(t) * 0.35;
+
+                        if (s.currentSubstance === 'salt' || s.currentSubstance === 'sugar') {
+                            // Phân tán nhỏ dần và tan đều trong nước
+                            s.dissolveProgress = Math.min(1, s.dissolveProgress + dt * 0.45);
+                            s.particles.forEach(p => {
+                                p.angle += dt * p.speed * 3;
+                                p.mesh.position.set(
+                                    Math.cos(p.angle) * p.radius,
+                                    p.y,
+                                    0.2 + Math.sin(p.angle) * p.radius
+                                );
+                                const scale = Math.max(0.01, 1 - s.dissolveProgress);
+                                p.mesh.scale.set(scale, scale, scale);
+                                p.mesh.material.opacity = Math.max(0, 1 - s.dissolveProgress);
+                            });
+                            // Nước hơi ánh nhẹ khi hòa tan đường/muối
+                            s.waterMat.opacity = 0.72 + s.dissolveProgress * 0.08;
+                        } else if (s.currentSubstance === 'sand') {
+                            // Cát xoáy lên khi khuấy rồi lắng xuống đáy cốc
+                            s.particles.forEach(p => {
+                                p.angle += dt * p.speed * 2.5;
+                                p.y = Math.max(0.11, p.y - dt * 0.15);
+                                p.mesh.position.set(
+                                    Math.cos(p.angle) * p.radius,
+                                    p.y,
+                                    0.2 + Math.sin(p.angle) * p.radius
+                                );
+                            });
+                        }
+
+                        if (s.stirTimer <= 0) {
+                            s.isStirring = false;
+                        }
+                    } else if (s.currentSubstance === 'sand') {
+                        // Khi ngừng khuấy, hạt cát lắng hẳn xuống đáy cốc
+                        s.particles.forEach(p => {
+                            if (p.y > 0.11) {
+                                p.y = Math.max(0.11, p.y - dt * 0.55);
+                                p.mesh.position.y = p.y;
+                            }
+                        });
+                    }
+                }
+
+                this.updateFloatingLabels();
+                this.renderer.render(this.scene, this.camera);
+            }
+
+            updateFloatingLabels() {
+                const widthHalf = window.innerWidth / 2;
+                const heightHalf = window.innerHeight / 2;
+                const topLimit = 62; // Không đè lên Top HUD
+                const bottomLimit = window.innerHeight - 175; // Tự động ẩn nếu nhãn trôi xuống vùng Bottom Dock
+
+                this.floatingLabels.forEach(item => {
+                    const pos = new THREE.Vector3();
+                    item.obj.getWorldPosition(pos);
+                    pos.y += item.yOffset;
+                    pos.project(this.camera);
+
+                    const x = (pos.x * widthHalf) + widthHalf;
+                    const y = -(pos.y * heightHalf) + heightHalf;
+
+                    if (pos.z > 1 || y < topLimit || y > bottomLimit || x < 40 || x > window.innerWidth - 40) {
+                        item.el.style.opacity = '0';
+                    } else {
+                        item.el.style.opacity = '1';
+                        item.el.style.left = `${x}px`;
+                        item.el.style.top = `${y}px`;
+                    }
+                });
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. BỘ ĐIỀU KHIỂN ỨNG DỤNG & QUY TRÌNH DẠY HỌC SEE - THINK - WONDER
+         * ============================================================================
+         */
+        class WonderWaterApp {
+            constructor() {
+                this.screen = 'home'; // 'home' | 'map' | 'lab' | 'summary' | 'reward'
+                this.currentStation = 1;
+                this.currentStep = 0; // 0: SEE, 1: DO, 2: DISCOVER
+                this.teacherMode = false;
+                this.isDockCollapsed = false;
+                this.isCharacterCollapsed = false;
+                this.homeDialogueIndex = 0;
+                this.homeDialogues = [
+                    "Xin chào các bạn học sinh lớp 4! Tớ là Minh Khôi. Chào mừng các bạn đến với phòng thí nghiệm Wonder Water 3D! Hãy nhấn Bắt đầu khám phá nhé!",
+                    "Trong phòng thí nghiệm 3D hôm nay, chúng mình sẽ tự tay rót nước, điều chỉnh máng chảy, thử tính thấm và khuấy tan các chất đấy!",
+                    "Mỗi trạm hoàn thành sẽ mở khóa một mảnh ghép bí mật để nhận Huy hiệu Nhà khoa học nhí xuất sắc!"
+                ];
+
+                // Trạng thái tiến trình học tập
+                this.completedStations = { 1: false, 2: false, 3: false, 4: false };
+                this.stepCompleted = { 0: true, 1: false, 2: false };
+                this.stationInteractionsCount = 0;
+
+                this.world = new Lab3DWorld(document.getElementById('canvas-container'));
+                this.world.loadStationScene(0);
+
+                // Khởi tạo avatar nhân vật & tải danh sách giọng đọc tiếng Việt
+                document.getElementById('home-avatar').innerHTML = getScientistSVG('happy');
+                document.getElementById('lab-avatar').innerHTML = getScientistSVG('happy');
+                document.getElementById('lab-avatar-mini').innerHTML = getScientistSVG('happy');
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.getVoices();
+                }
+
+                // Tự động phát lời chào khi người dùng chạm lần đầu vào trang chủ (theo chính sách âm thanh trình duyệt)
+                const autoGreetOnce = () => {
+                    if (this.screen === 'home' && !soundManager.isMuted) {
+                        this.speakHomeIntro(true);
+                    }
+                    window.removeEventListener('pointerdown', autoGreetOnce);
+                };
+                window.addEventListener('pointerdown', autoGreetOnce);
+            }
+
+            speakHomeIntro(silentClick = false) {
+                if (!silentClick) soundManager.playClick();
+                const text = this.homeDialogues[this.homeDialogueIndex];
+                const btn = document.getElementById('btn-speak-intro');
+                const label = document.getElementById('speak-label');
+
+                soundManager.speakVietnamese(
+                    text,
+                    () => {
+                        if (this.world.state) this.world.state.isSpeaking = true;
+                        if (btn) btn.classList.add('ring-2', 'ring-white', 'animate-pulse');
+                        if (label) label.textContent = 'Đang nói...';
+                    },
+                    () => {
+                        if (this.world.state) this.world.state.isSpeaking = false;
+                        if (btn) btn.classList.remove('ring-2', 'ring-white', 'animate-pulse');
+                        if (label) label.textContent = 'Nghe giới thiệu';
+                    }
+                );
+            }
+
+            cycleHomeDialogue() {
+                soundManager.playClick();
+                this.homeDialogueIndex = (this.homeDialogueIndex + 1) % this.homeDialogues.length;
+                const el = document.getElementById('home-speech-text');
+                if (el) el.textContent = `"${this.homeDialogues[this.homeDialogueIndex]}"`;
+                this.speakHomeIntro(true);
+            }
+
+            toggleTaskDock(forceState) {
+                soundManager.playClick();
+                this.isDockCollapsed = typeof forceState === 'boolean' ? forceState : !this.isDockCollapsed;
+                const content = document.getElementById('task-dock-content');
+                const icon = document.getElementById('dock-toggle-icon');
+                const text = document.getElementById('dock-toggle-text');
+
+                if (this.isDockCollapsed) {
+                    content.classList.add('hidden');
+                    icon.textContent = '🔼';
+                    text.textContent = 'Mở bảng';
+                } else {
+                    content.classList.remove('hidden');
+                    icon.textContent = '🔽';
+                    text.textContent = 'Thu gọn';
+                }
+            }
+
+            toggleCharacterCard(collapse) {
+                soundManager.playClick();
+                this.isCharacterCollapsed = collapse;
+                document.getElementById('character-card-expanded').classList.toggle('hidden', collapse);
+                document.getElementById('character-card-collapsed').classList.toggle('hidden', !collapse);
+            }
+
+            setCharacterState(emotion, speechText) {
+                const labels = {
+                    happy: '😊 Vui vẻ',
+                    think: '🤔 Suy nghĩ',
+                    amazed: '😲 Ngạc nhiên',
+                    excited: '🤩 Hào hứng',
+                    encourage: '💪 Khích lệ'
+                };
+                const svg = getScientistSVG(emotion);
+                document.getElementById('lab-avatar').innerHTML = svg;
+                document.getElementById('lab-avatar-mini').innerHTML = svg;
+                document.getElementById('emotion-badge').textContent = labels[emotion] || '😊 Vui vẻ';
+                document.getElementById('character-speech').textContent = speechText;
+            }
+
+            startJourney() {
+                soundManager.init();
+                soundManager.stopSpeech();
+                soundManager.playSuccess();
+                soundManager.startBgMusic();
+                this.goToScreen('map');
+            }
+
+            toggleHelp(show) {
+                soundManager.playClick();
+                document.getElementById('help-modal').classList.toggle('hidden', !show);
+            }
+
+            toggleTeacherMode() {
+                soundManager.playClick();
+                this.teacherMode = !this.teacherMode;
+                const dot = document.getElementById('teacher-dot');
+                const status = document.getElementById('teacher-status');
+                const btn = document.getElementById('btn-teacher-mode');
+
+                if (this.teacherMode) {
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-ping';
+                    status.textContent = 'BẬT';
+                    btn.classList.add('ring-2', 'ring-emerald-400', 'bg-emerald-50');
+                } else {
+                    dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                    status.textContent = 'TẮT';
+                    btn.classList.remove('ring-2', 'ring-emerald-400', 'bg-emerald-50');
+                }
+                if (this.screen === 'lab') {
+                    this.renderStepTabs();
+                    this.renderPanelBody();
+                }
+            }
+
+            resetCamera() {
+                soundManager.playClick();
+                this.world.resetCamera();
+            }
+
+            toggleFullscreen() {
+                soundManager.playClick();
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+
+            downloadSelfHTML() {
+                soundManager.playSuccess();
+                const fullHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'wonder-water-3d.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            goToScreen(screenName) {
+                this.screen = screenName;
+                if (screenName !== 'home') {
+                    soundManager.stopSpeech();
+                }
+
+                const screens = ['home', 'map', 'summary', 'quiz', 'reward'];
+                screens.forEach(s => {
+                    const el = document.getElementById(`screen-${s}`);
+                    if (el) el.classList.toggle('hidden', s !== screenName);
+                });
+
+                const centerStage = document.getElementById('center-stage');
+                const labHud = document.getElementById('lab-hud');
+                if (centerStage) centerStage.classList.toggle('hidden', screenName === 'lab');
+                if (labHud) labHud.classList.toggle('hidden', screenName !== 'lab');
+
+                const btnMap = document.getElementById('btn-nav-map');
+                const progPill = document.getElementById('progress-pill');
+
+                if (screenName === 'home') {
+                    btnMap.classList.add('hidden');
+                    btnMap.classList.remove('flex');
+                    progPill.classList.add('hidden');
+                    progPill.classList.remove('xl:flex');
+                    this.world.resetCamera();
+                    this.world.loadStationScene(0);
+                } else {
+                    btnMap.classList.remove('hidden');
+                    btnMap.classList.add('flex');
+                    progPill.classList.remove('hidden');
+                    progPill.classList.add('xl:flex');
+                    if (screenName !== 'lab') {
+                        this.world.loadStationScene(0);
+                    }
+                }
+
+                this.updateProgressUI();
+            }
+
+            openRewardScreen() {
+                this.goToScreen('reward');
+                this.triggerCelebration();
+            }
+
+            triggerCelebration() {
+                soundManager.playSuccess();
+                const canvas = document.getElementById('confetti-canvas');
+                if (!canvas) return;
+                canvas.classList.remove('hidden');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                const ctx = canvas.getContext('2d');
+
+                const colors = ['#f59e0b', '#0ea5e9', '#10b981', '#f43f5e', '#8b5cf6', '#fde047'];
+                const pieces = Array.from({ length: 130 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: -20 - Math.random() * canvas.height * 0.6,
+                    w: 8 + Math.random() * 8,
+                    h: 6 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: 2.5 + Math.random() * 4.5,
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.15
+                }));
+
+                let frames = 0;
+                const renderConfetti = () => {
+                    if (this.screen !== 'reward' || frames > 240) {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        canvas.classList.add('hidden');
+                        return;
+                    }
+                    frames++;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    pieces.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.rot += p.vrot;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                        ctx.restore();
+                    });
+                    requestAnimationFrame(renderConfetti);
+                };
+                renderConfetti();
+            }
+
+            selectStation(stationId) {
+                soundManager.playClick();
+                this.currentStation = stationId;
+                this.currentStep = 0;
+                this.stepCompleted = { 0: true, 1: false, 2: false };
+                this.stationInteractionsCount = 0;
+
+                this.goToScreen('lab');
+                this.world.resetCamera();
+                this.world.loadStationScene(stationId);
+
+                document.getElementById('station-tag').textContent = `TRẠM 0${stationId}`;
+                this.setStep(0);
+            }
+
+            resetCurrentExperiment() {
+                soundManager.playClick();
+                this.stationInteractionsCount = 0;
+                this.world.loadStationScene(this.currentStation);
+                this.setCharacterState('happy', 'Thí nghiệm đã được làm mới! Chúng mình cùng bắt đầu thao tác lại nhé.');
+                if (this.currentStep === 1) {
+                    this.renderPanelBody();
+                }
+            }
+
+            /**
+             * CHUYỂN BƯỚC DẠY HỌC SEE - DO - DISCOVER (0..2)
+             */
+            setStep(stepIndex) {
+                // Nếu không bật chế độ giáo viên, kiểm tra điều kiện mở khóa từng bước
+                if (!this.teacherMode && stepIndex > 0 && !this.stepCompleted[stepIndex - 1] && !this.stepCompleted[stepIndex]) {
+                    soundManager.playEncourage();
+                    this.setCharacterState('encourage', 'Chúng mình hãy hoàn thành bước hiện tại trước khi chuyển sang bước tiếp theo nhé!');
+                    return;
+                }
+
+                soundManager.playClick();
+                this.currentStep = stepIndex;
+                // Tự động mở rộng bảng điều khiển khi chuyển bước mới
+                if (this.isDockCollapsed) {
+                    this.toggleTaskDock(false);
+                }
+                this.renderStepTabs();
+                this.renderPanelBody();
+
+                const data = STATIONS_DATA[this.currentStation];
+                if (stepIndex === 0) {
+                    this.setCharacterState('happy', data.seeSpeech);
+                } else if (stepIndex === 1) {
+                    this.setCharacterState('happy', 'Đến lượt em rồi! Hãy chạm trực tiếp vào dụng cụ 3D hoặc nhấn các nút điều khiển bên dưới.');
+                } else if (stepIndex === 2) {
+                    this.setCharacterState('amazed', 'Quan sát hiện tượng vừa xảy ra thật kỳ diệu phải không? Cùng giải thích nào!');
+                }
+            }
+
+            renderStepTabs() {
+                for (let i = 0; i < 3; i++) {
+                    const tab = document.getElementById(`step-tab-${i}`);
+                    if (!tab) continue;
+                    if (i === this.currentStep) {
+                        tab.className = 'step-tab px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center gap-1 transition cursor-pointer whitespace-nowrap bg-sky-600 text-white shadow-sm';
+                    } else if (this.stepCompleted[i] || this.teacherMode) {
+                        tab.className = 'step-tab px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100';
+                    } else {
+                        tab.className = 'step-tab px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap bg-white text-slate-400 border border-slate-200';
+                    }
+                }
+            }
+
+            renderPanelBody() {
+                const data = STATIONS_DATA[this.currentStation];
+                const titleEl = document.getElementById('panel-title');
+                const subEl = document.getElementById('panel-subtitle');
+                const bodyEl = document.getElementById('panel-body');
+
+                const stepNames = [
+                    'Bước 1: SEE (Quan sát)',
+                    'Bước 2: DO (Thực hành 3D)',
+                    'Bước 3: DISCOVER (Khám phá)'
+                ];
+                titleEl.textContent = `${data.title} • ${stepNames[this.currentStep]}`;
+                subEl.textContent = `Kỹ thuật 5W1H: ${this.currentStep === 0 ? 'Trên bàn có những dụng cụ gì?' : this.currentStep === 1 ? 'Thực hiện thao tác như thế nào?' : 'Tại sao lại có hiện tượng đó?'}`;
+
+                // BƯỚC 1: SEE
+                if (this.currentStep === 0) {
+                    bodyEl.innerHTML = `
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-sky-50/90 border border-sky-200 rounded-xl p-2.5 sm:p-3">
+                            <div class="text-xs sm:text-sm text-slate-700 leading-snug">
+                                <b class="text-sky-900">👀 Quan sát 3D:</b> Xoay/phóng to bàn thí nghiệm để quan sát kỹ chất liệu thủy tinh, nước và dụng cụ.
+                            </div>
+                            <button onclick="app.setStep(1)" class="btn-3d btn-primary text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm cursor-pointer shrink-0 w-full sm:w-auto">
+                                Sang Bước 2: Thực hành ➡️
+                            </button>
+                        </div>
+                    `;
+                }
+                // BƯỚC 2: DO (THỰC HÀNH 3D TƯƠNG TÁC TRỰC TIẾP)
+                else if (this.currentStep === 1) {
+                    let controlsHTML = '';
+                    if (this.currentStation === 1) {
+                        controlsHTML = `
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="app.st1SelectContainer(0)" class="px-3 py-2 rounded-xl font-bold text-xs border-2 cursor-pointer ${this.world.state.selectedContainer === 0 ? 'bg-sky-600 text-white border-sky-700' : 'bg-white text-slate-700 border-slate-200'}">1. Cốc trụ</button>
+                                <button onclick="app.st1SelectContainer(1)" class="px-3 py-2 rounded-xl font-bold text-xs border-2 cursor-pointer ${this.world.state.selectedContainer === 1 ? 'bg-sky-600 text-white border-sky-700' : 'bg-white text-slate-700 border-slate-200'}">2. Bát rộng</button>
+                                <button onclick="app.st1SelectContainer(2)" class="px-3 py-2 rounded-xl font-bold text-xs border-2 cursor-pointer ${this.world.state.selectedContainer === 2 ? 'bg-sky-600 text-white border-sky-700' : 'bg-white text-slate-700 border-slate-200'}">3. Bình cầu</button>
+                                <button onclick="app.handle3DAction('st1_pour')" class="btn-3d btn-accent text-white font-extrabold px-3.5 py-2 rounded-xl text-xs cursor-pointer">🚰 Rót nước</button>
+                                <button onclick="app.st1ToggleSpin()" class="px-3 py-2 rounded-xl font-bold text-xs bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 cursor-pointer">🔄 Xoay bình</button>
+                            </div>
+                        `;
+                    } else if (this.currentStation === 2) {
+                        controlsHTML = `
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+                                    <span class="text-xs font-bold text-slate-700 whitespace-nowrap">📐 Độ nghiêng: <b id="st2-angle-val" class="text-sky-700">${this.world.state.angleDeg || 22}°</b></span>
+                                    <input type="range" min="5" max="42" value="${this.world.state.angleDeg || 22}" oninput="app.st2ChangeAngle(this.value)" class="w-24 sm:w-32">
+                                </div>
+                                <button onclick="app.handle3DAction('st2_pour')" class="btn-3d btn-accent text-white font-extrabold px-4 py-2 rounded-xl text-xs cursor-pointer">🫗 Nghiêng bình rót nước</button>
+                            </div>
+                        `;
+                    } else if (this.currentStation === 3) {
+                        controlsHTML = `
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="app.st3SelectMaterial(0)" class="px-3 py-2 rounded-xl font-bold text-xs border-2 cursor-pointer ${this.world.state.targetIndex === 0 ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-200'}">🧣 Khăn vải</button>
+                                <button onclick="app.st3SelectMaterial(1)" class="px-3 py-2 rounded-xl font-bold text-xs border-2 cursor-pointer ${this.world.state.targetIndex === 1 ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-200'}">🧻 Giấy ăn</button>
+                                <button onclick="app.st3SelectMaterial(2)" class="px-3 py-2 rounded-xl font-bold text-xs border-2 cursor-pointer ${this.world.state.targetIndex === 2 ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-200'}">🍽️ Đĩa sứ</button>
+                                <button onclick="app.handle3DAction('st3_drop')" class="btn-3d btn-accent text-white font-extrabold px-4 py-2 rounded-xl text-xs cursor-pointer">💧 Nhỏ 1 giọt nước</button>
+                            </div>
+                        `;
+                    } else if (this.currentStation === 4) {
+                        controlsHTML = `
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="app.handle3DAction('st4_add_0')" class="px-3 py-2 rounded-xl font-bold text-xs bg-white hover:bg-sky-50 border-2 border-slate-200 text-slate-800 cursor-pointer">🧂 Cho Muối</button>
+                                <button onclick="app.handle3DAction('st4_add_1')" class="px-3 py-2 rounded-xl font-bold text-xs bg-white hover:bg-amber-50 border-2 border-slate-200 text-slate-800 cursor-pointer">🍬 Cho Đường</button>
+                                <button onclick="app.handle3DAction('st4_add_2')" class="px-3 py-2 rounded-xl font-bold text-xs bg-white hover:bg-orange-50 border-2 border-slate-200 text-slate-800 cursor-pointer">🏜️ Cho Cát</button>
+                                <button onclick="app.handle3DAction('st4_stir')" class="btn-3d btn-accent text-white font-extrabold px-4 py-2 rounded-xl text-xs cursor-pointer">🥢 Dùng đũa khuấy</button>
+                            </div>
+                        `;
+                    }
+
+                    const canProceed = this.stationInteractionsCount >= 2 || this.teacherMode;
+                    bodyEl.innerHTML = `
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+                            <div class="flex-1">
+                                <div class="text-[11px] font-bold text-sky-800 mb-1.5">🧪 Chạm trực tiếp dụng cụ 3D hoặc chọn nút bên dưới (Đã thao tác: <b>${this.stationInteractionsCount}</b> lần):</div>
+                                ${controlsHTML}
+                            </div>
+                            <button onclick="app.completeDoStep()" ${canProceed ? '' : 'disabled'} class="btn-3d ${canProceed ? 'btn-success text-white cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shrink-0 w-full sm:w-auto">
+                                ${canProceed ? 'Sang Bước 3: Khám phá ➡️' : 'Hãy thử 2 thao tác'}
+                            </button>
+                        </div>
+                    `;
+                }
+                // BƯỚC 3: DISCOVER
+                else if (this.currentStep === 2) {
+                    bodyEl.innerHTML = `
+                        <div>
+                            <p class="font-bold text-slate-800 text-xs sm:text-sm mb-2">💡 ${data.discoverQuestion}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                ${data.discoverOptions.map((opt, idx) => `
+                                    <button onclick="app.submitDiscover(${idx})" class="text-left p-2.5 rounded-xl bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-500 text-xs font-medium text-slate-700 transition cursor-pointer">
+                                        <span class="inline-block w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-center mr-1">${['A', 'B', 'C'][idx]}</span>
+                                        ${opt}
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div id="discover-feedback" class="hidden mt-2 p-2.5 rounded-xl text-xs font-semibold"></div>
+                        </div>
+                    `;
+                }
+            }
+
+            completeDoStep() {
+                soundManager.playSuccess();
+                this.stepCompleted[1] = true;
+                this.setStep(2);
+            }
+
+            submitDiscover(idx) {
+                const data = STATIONS_DATA[this.currentStation];
+                const fb = document.getElementById('discover-feedback');
+                fb.classList.remove('hidden');
+
+                if (idx === data.discoverCorrect) {
+                    soundManager.playSuccess();
+                    this.stepCompleted[2] = true;
+                    this.completedStations[this.currentStation] = true;
+                    this.updateProgressUI();
+                    this.renderStepTabs();
+                    this.setCharacterState('excited', 'Hoan hô! Em đã giải thích hiện tượng khoa học cực kỳ chính xác và nhận được 1 mảnh ghép bản đồ!');
+                    const nextStation = this.currentStation < 4 ? this.currentStation + 1 : null;
+                    fb.className = 'mt-3 p-3 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2';
+                    fb.innerHTML = `
+                        <span>🎉 ${data.discoverExplain}</span>
+                        <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+                            ${nextStation ? `
+                                <button onclick="app.selectStation(${nextStation})" class="btn-3d btn-accent text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Sang Trạm 0${nextStation} ➡️</button>
+                            ` : `
+                                <button onclick="app.goToScreen('summary')" class="btn-3d btn-accent text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">🏆 Nhận Huy Hiệu</button>
+                            `}
+                            <button onclick="app.goToScreen('map')" class="btn-3d bg-white border border-slate-300 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">🗺️ Bản đồ</button>
+                        </div>
+                    `;
+                } else {
+                    soundManager.playEncourage();
+                    this.setCharacterState('encourage', 'Chưa chính xác rồi! Em hãy quan sát lại mô hình 3D trên bàn thí nghiệm và chọn lại nhé.');
+                    fb.className = 'mt-3 p-3 rounded-xl text-xs sm:text-sm font-semibold bg-rose-100 text-rose-900 border border-rose-300';
+                    fb.textContent = '❌ Chưa đúng rồi! Hãy nhìn kỹ hiện tượng vừa xảy ra trên bàn thí nghiệm 3D và thử lại nhé.';
+                }
+            }
+
+            /**
+             * XỬ LÝ TƯƠNG TÁC TRỰC TIẾP TRÊN MÔ HÌNH 3D
+             */
+            handle3DAction(action) {
+                // Nếu đang ở Bước 1 (SEE) mà học sinh chạm vào dụng cụ, tự động chuyển sang Bước 2 (DO)
+                if (this.currentStep < 1) {
+                    this.setStep(1);
+                }
+
+                this.stationInteractionsCount++;
+
+                if (action === 'st1_pour') {
+                    soundManager.playPour(1.3);
+                    const s = this.world.state;
+                    const c = s.containers[s.selectedContainer];
+                    s.stream.position.x = c.group.position.x;
+                    s.isPouring = true;
+                    s.pourTimer = 1.3;
+                    const names = ['Cốc trụ', 'Bát rộng', 'Bình cầu'];
+                    this.setCharacterState('amazed', `Nước đang chảy vào ${names[s.selectedContainer]}! Em thấy nước mang hình dạng của chiếc ${names[s.selectedContainer].toLowerCase()} và nhìn xuyên qua rất trong suốt!`);
+                } else if (action === 'st2_pour') {
+                    soundManager.playPour(1.6);
+                    this.world.state.isFlowing = true;
+                    this.setCharacterState('amazed', 'Nhìn kìa! Nước chảy từ trên cao xuống thấp theo máng và lan tỏa đều ra khắp mặt khay!');
+                } else if (action === 'st3_drop') {
+                    const s = this.world.state;
+                    s.isDropping = true;
+                    s.dropY = 1.15;
+                    const msgs = [
+                        'Giọt nước thấm nhanh vào Khăn vải bông và vết ẩm đang lan rộng ra!',
+                        'Giấy ăn thấm nước rất nhanh, tạo thành một vòng tròn ẩm lan rộng!',
+                        'Trên Đĩa sứ tráng men, nước KHÔNG thấm qua mà đọng lại thành từng giọt tròn!'
+                    ];
+                    this.setCharacterState('amazed', msgs[s.targetIndex]);
+                } else if (action.startsWith('st4_add_')) {
+                    soundManager.playDrop();
+                    const idx = parseInt(action.split('_')[2], 10);
+                    const types = ['salt', 'sugar', 'sand'];
+                    const colors = [0xffffff, 0xfef08a, 0xd97706];
+                    const labels = ['Muối tinh', 'Đường trắng', 'Cát vàng'];
+                    const s = this.world.state;
+                    s.currentSubstance = types[idx];
+                    s.dissolveProgress = 0;
+                    s.waterMat.opacity = 0.72;
+
+                    s.particles.forEach(p => {
+                        p.mesh.visible = true;
+                        p.mesh.material.color.setHex(colors[idx]);
+                        p.mesh.material.opacity = 1;
+                        p.mesh.scale.set(1, 1, 1);
+                        p.y = 0.25 + Math.random() * 0.95;
+                        p.mesh.position.set(Math.cos(p.angle) * p.radius, p.y, 0.2 + Math.sin(p.angle) * p.radius);
+                    });
+                    this.setCharacterState('happy', `Đã cho ${labels[idx]} vào cốc nước! Bây giờ hãy nhấn vào đũa thủy tinh để khuấy đều nhé!`);
+                } else if (action === 'st4_stir') {
+                    const s = this.world.state;
+                    if (!s.currentSubstance) {
+                        soundManager.playEncourage();
+                        this.setCharacterState('encourage', 'Em hãy chọn cho Muối, Đường hoặc Cát vào cốc trước khi dùng đũa khuấy nhé!');
+                        return;
+                    }
+                    soundManager.playStir();
+                    s.isStirring = true;
+                    s.stirTimer = 2.2;
+                    if (s.currentSubstance === 'sand') {
+                        this.setCharacterState('amazed', 'Dù khuấy mạnh thế nào, các hạt cát vẫn KHÔNG tan mà từ từ lắng xuống đáy cốc!');
+                    } else {
+                        this.setCharacterState('amazed', 'Tuyệt vời! Các hạt đang tách nhỏ, phân tán đều và tan hoàn toàn vào trong nước!');
+                    }
+                }
+
+                if (this.currentStep === 1) {
+                    this.renderPanelBody();
+                }
+            }
+
+            st1SelectContainer(idx) {
+                soundManager.playClick();
+                this.world.state.selectedContainer = idx;
+                this.renderPanelBody();
+            }
+
+            st1ToggleSpin() {
+                soundManager.playClick();
+                this.world.state.spinContainers = !this.world.state.spinContainers;
+                this.stationInteractionsCount++;
+                this.renderPanelBody();
+            }
+
+            st2ChangeAngle(val) {
+                this.world.state.angleDeg = parseInt(val, 10);
+                const el = document.getElementById('st2-angle-val');
+                if (el) el.textContent = `${val}°`;
+                this.stationInteractionsCount++;
+            }
+
+            st3SelectMaterial(idx) {
+                soundManager.playClick();
+                this.world.state.targetIndex = idx;
+                this.renderPanelBody();
+            }
+
+            updateProgressUI() {
+                let count = 0;
+                for (let i = 1; i <= 4; i++) {
+                    const done = this.completedStations[i];
+                    if (done) count++;
+
+                    // Thanh tiến trình trên cùng
+                    const progBtn = document.getElementById(`prog-${i}`);
+                    if (progBtn) {
+                        if (done) {
+                            progBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold border border-emerald-400 bg-emerald-100 text-emerald-800 transition cursor-pointer whitespace-nowrap';
+                        } else if (this.screen === 'lab' && this.currentStation === i) {
+                            progBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold border border-sky-500 bg-sky-100 text-sky-900 transition cursor-pointer whitespace-nowrap';
+                        } else {
+                            progBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 text-slate-600 transition cursor-pointer whitespace-nowrap';
+                        }
+                    }
+
+                    // Huy hiệu trên Bản đồ
+                    const badge = document.getElementById(`badge-st-${i}`);
+                    if (badge) {
+                        if (done) {
+                            badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+                            badge.textContent = '✅ Đã hoàn thành';
+                        } else {
+                            badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500';
+                            badge.textContent = 'Chưa hoàn thành';
+                        }
+                    }
+
+                    // Mảnh ghép ở Màn hình Tổng kết
+                    const puzzle = document.getElementById(`puzzle-${i}`);
+                    if (puzzle) {
+                        if (done) {
+                            puzzle.className = 'p-3 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-center shadow-sm transition';
+                        } else {
+                            puzzle.className = 'p-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-center opacity-75 transition';
+                        }
+                    }
+                }
+                const mapCount = document.getElementById('map-piece-count');
+                if (mapCount) mapCount.textContent = `${count}/4`;
+            }
+
+            answerFinalQuiz(idx) {
+                const fb = document.getElementById('final-quiz-feedback');
+                fb.classList.remove('hidden');
+                if (idx === 0) {
+                    soundManager.playSuccess();
+                    fb.className = 'mt-4 p-4 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-950 border-2 border-emerald-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3';
+                    fb.innerHTML = `
+                        <span>🌟 Chính xác tuyệt đối! Con người đã vận dụng tính thấm và không thấm của nước để chế tạo áo mưa (không thấm) và khăn lau (thấm hút tốt).</span>
+                        <button onclick="app.openRewardScreen()" class="btn-3d btn-accent text-white font-display font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer shrink-0 w-full sm:w-auto shadow">
+                            🏆 NHẬN HUY HIỆU NGAY ➡️
+                        </button>
+                    `;
+                } else {
+                    soundManager.playEncourage();
+                    fb.className = 'mt-4 p-4 rounded-2xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 border-2 border-amber-300';
+                    fb.textContent = '💪 Chưa đúng rồi! Em hãy nhìn lại hình minh họa Áo mưa (không thấm nước) và Khăn bông (thấm nước) phía trên để chọn lại nhé.';
+                }
+            }
+
+            resetAllProgress() {
+                soundManager.playClick();
+                this.completedStations = { 1: false, 2: false, 3: false, 4: false };
+                this.updateProgressUI();
+                this.goToScreen('home');
+            }
+        }
+
+        // Khởi tạo ứng dụng và gắn vào đối tượng toàn cục window.app để các sự kiện onclick hoạt động ổn định
+        var app = new WonderWaterApp();
+        window.app = app;
+    </script>
+</body>
+</html>
